@@ -105,6 +105,11 @@ def merge_docling_documents(docs: List[DoclingDocument]) -> Optional[DoclingDocu
                 for cell in node.table_cells:
                     if hasattr(cell, "ref") and cell.ref:
                         cell.ref = rewrite_ref(cell.ref)
+                        
+            # Fix parent references
+            if hasattr(node, "parent") and node.parent is not None:
+                if isinstance(node.parent, RefItem):
+                    node.parent = rewrite_ref(node.parent)
 
         # 5. Deepcopy incoming lists
         new_texts = deepcopy(doc.texts)
