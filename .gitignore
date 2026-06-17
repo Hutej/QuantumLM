@@ -1,0 +1,15 @@
+venv/
+__pycache__
+quantum_corpus/papers/raw
+.env
+.venv
+quantum_corpus/datasets
+quantum_corpus/documentation
+quantum_corpus/github
+quantum_corpus/stackexchange
+quantum_corpus/textbooks
+quantum_corpus/processed
+quantum_corpus/
+models/
+manifests/
+logs/

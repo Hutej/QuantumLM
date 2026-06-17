@@ -1,0 +1,365 @@
+QuantumLM Extraction And Cleaning Plan For Qwen-3-8B Continued Pretraining
+
+Goal
+Create a high-quality text corpus for continued pretraining of Qwen-3-8B using the existing QuantumLM data. The output should be clean scientific text, math-preserving text, code/documentation text, circuit text, and structured summaries. Raw PDFs, XML dumps, binary tensors, and raw images should not be used directly as training samples.
+
+Best Output Location
+Use the existing empty folder:
+D:\QuantumLM\quantum_corpus\processed\
+
+Recommended Processed Structure
+quantum_corpus/processed/
+|-- inventory/
+|   |-- normalized_manifest.jsonl
+|   |-- source_file_index.jsonl
+|-- extracted/
+|   |-- papers_text/
+|   |-- textbooks_text/
+|   |-- documentation_text/
+|   |-- github_text/
+|   |-- stackexchange_text/
+|   |-- qasm_text/
+|   |-- tables/
+|   |-- equations/
+|   |-- figures/
+|   |-- circuit_diagrams/
+|-- cleaned/
+|   |-- scientific_text/
+|   |-- code_and_docs/
+|   |-- stackexchange/
+|   |-- equations/
+|   |-- circuits/
+|-- chunks/
+|   |-- cpt_chunks.jsonl
+|   |-- validation_chunks.jsonl
+|-- training_data/
+|   |-- qwen3_8b_cpt/
+|       |-- train_cpt.jsonl
+|       |-- val_cpt.jsonl
+|       |-- dataset_manifest.jsonl
+|       |-- quality_report.txt
+
+Important Rule
+Qwen-3-8B is a text model. Images, plots, diagrams, and circuit screenshots must be converted into captions, descriptions, LaTeX, OpenQASM, tables, or structured text before they are useful for CPT. Keep raw images separately for future multimodal work.
+
+Pipeline Order
+1. Build a normalized inventory.
+2. Extract raw text and structure from each source type.
+3. Clean each modality separately.
+4. Preserve equations, symbols, code, QASM, tables, and captions.
+5. Deduplicate at document and chunk level.
+6. Chunk by section/document boundaries.
+7. Create train/validation JSONL.
+8. Run quality checks before training.
+
+Step 1: Normalize Inventory
+Inputs:
+- manifests/papers_manifest/papers_manifest.json
+- manifests/textbooks_manifest/textbooks_manifest.json
+- all files under quantum_corpus/
+
+Actions:
+- Rewrite old manifest paths from D:\datacollection\... to D:\QuantumLM\...
+- Add source_type: paper, textbook, documentation, github, stackexchange, qasm, dataset, image, table, equation.
+- Add domain/category: error_correction, hardware, quantum_algorithms, quantum_chemistry, quantum_compilers, quantum_information, quantum_ml, quantum_networking, surveys_and_reviews, etc.
+- Add file hash, size, extension, relative path, and extraction status.
+- Store inventory as processed/inventory/normalized_manifest.jsonl.
+
+Step 2: Extract Text From Papers, Textbooks, And Lecture Notes
+Inputs:
+- quantum_corpus/papers/raw/**/*.pdf
+- quantum_corpus/textbooks/**/*.pdf
+
+Primary extraction:
+- Use PyMuPDF for page-level text extraction.
+- Store one JSONL record per page with document id, page number, raw text, source path, title, category, and extraction method.
+
+Fallback extraction:
+- Use pdfplumber when tables or layout are important.
+- Use OCR only for scanned pages or pages with very low text density.
+- Mark OCR pages clearly in metadata.
+
+Cleaning:
+- Remove page numbers, repeated headers, repeated footers, copyright boilerplate, broken hyphenation, and excessive whitespace.
+- Preserve quantum notation, Unicode math symbols, Dirac notation, operators, matrices, theorem/proof labels, and equation blocks.
+- Do not over-normalize math. Keep symbols and LaTeX-like fragments even when imperfect.
+- Remove long bibliography/reference sections from CPT unless they contain useful explanatory text.
+- Keep section titles because they help scientific structure.
+
+Output:
+- processed/extracted/papers_text/*.jsonl
+- processed/extracted/textbooks_text/*.jsonl
+- processed/cleaned/scientific_text/*.jsonl
+
+Step 3: Extract LaTeX Sources
+Inputs:
+- .tex files already in documentation/assets.
+- Future arXiv source tar files if collected.
+
+Actions:
+- Prefer LaTeX source over PDF text when available.
+- Expand common macros enough to preserve meaning.
+- Keep equation environments: equation, align, gather, multline, cases, matrix, theorem, proof, lemma, definition, algorithm.
+- Convert prose to readable text while preserving inline math as $...$ and display math as $$...$$.
+- Remove build artifacts, style files, package boilerplate, and duplicated generated files.
+
+Output:
+- processed/extracted/equations/latex_blocks.jsonl
+- processed/cleaned/equations/clean_latex_context.jsonl
+
+Step 4: Extract Equations
+Priority order:
+1. Native LaTeX equation environments.
+2. PDF text extraction that preserves math.
+3. OCR or image-to-LaTeX only for important scanned equations.
+
+For each equation, store:
+- equation_latex or equation_text
+- surrounding paragraph before and after
+- source document
+- page or section
+- domain/category
+- confidence score
+
+Cleaning:
+- Keep equation and explanation together.
+- Do not train on isolated equations with no context unless they are part of a curated equation dataset.
+- Preserve Hamiltonians, Pauli operators, tensor products, unitaries, commutators, density matrices, state vectors, and Dirac notation.
+
+Output:
+- processed/extracted/equations/equations_with_context.jsonl
+- processed/cleaned/equations/equation_cpt_text.jsonl
+
+Step 5: Extract Images, Figures, And Scientific Diagrams
+Inputs:
+- images inside PDFs
+- png, jpg, jpeg, gif, webp, svg files in documentation and datasets
+
+Actions:
+- Extract image files with source document, page, and nearby caption.
+- Pair each figure with caption text when available.
+- Use OCR for text inside figures only when useful.
+- Convert plots and diagrams into concise text descriptions.
+- Store raw image paths for future multimodal training; do not put raw image bytes into CPT JSONL.
+
+For CPT, keep:
+- figure captions
+- generated/verified descriptions
+- axis labels and legend text from plots
+- diagram labels when readable
+- surrounding explanatory paragraphs
+
+Output:
+- processed/extracted/figures/figure_metadata.jsonl
+- processed/cleaned/scientific_text/figure_captions_and_descriptions.jsonl
+
+Step 6: Extract Tables
+Inputs:
+- PDF tables in papers/textbooks
+- CSV/JSON/YAML tables in datasets
+- Markdown/RST tables in documentation
+
+Actions:
+- Use pdfplumber first for simple PDF tables.
+- Use Camelot/Tabula-style extraction for ruled tables when needed.
+- Convert clean tables to Markdown or CSV-like text.
+- Keep table caption, column names, units, and source context.
+- Reject broken tables with missing columns, badly merged rows, or unreadable numeric structure.
+
+For CPT:
+- Use short, clean table summaries.
+- Use Markdown tables only when the structure is reliable.
+- Avoid dumping huge numeric tables directly.
+
+Output:
+- processed/extracted/tables/*.csv
+- processed/cleaned/scientific_text/table_summaries.jsonl
+
+Step 7: Extract Circuit Diagrams And Quantum Circuits
+Best source:
+- Use .qasm files first. The folder has 8,756 QASM files.
+
+Actions for QASM:
+- Parse OpenQASM where possible.
+- Store number of qubits, gates, measurements, depth if available, and source path.
+- Keep QASM text as code-style training examples.
+- Add short natural-language descriptions for common circuits when reliable.
+
+Actions for circuit images in PDFs/docs:
+- Extract caption and nearby explanatory text.
+- Use OCR/vision-assisted conversion only for high-value circuit diagrams.
+- Convert to a structured description: qubits, gates, control wires, measurements, classical bits.
+- Convert to OpenQASM only when confidence is high.
+
+Output:
+- processed/extracted/qasm_text/qasm_sources.jsonl
+- processed/cleaned/circuits/qasm_cpt_text.jsonl
+- processed/extracted/circuit_diagrams/circuit_diagram_metadata.jsonl
+
+Step 8: Extract Documentation
+Inputs:
+- quantum_corpus/documentation/qiskit/
+- quantum_corpus/documentation/pennylane/
+- quantum_corpus/documentation/cirq/
+- quantum_corpus/documentation/qsharp/
+- quantum_corpus/documentation/openqasm/
+
+Actions:
+- Parse Markdown, RST, notebooks, Q#, Python, and OpenQASM examples.
+- For notebooks, extract markdown cells, code cells, outputs only when useful, and remove execution noise.
+- Preserve code fences with language labels.
+- Keep tutorials and examples with their explanation text.
+- Remove navigation, generated API index noise, badges, build logs, and duplicated website artifacts.
+
+Output:
+- processed/extracted/documentation_text/*.jsonl
+- processed/cleaned/code_and_docs/documentation_cpt_text.jsonl
+
+Step 9: Extract GitHub Code Repositories
+Inputs:
+- tket, Stim, qiskit-experiments, OpenFermion, qulacs, quimb.
+
+Actions:
+- Keep source files, examples, tests, READMEs, tutorials, and docs.
+- Chunk code by file, class, function, or example block.
+- Keep path and repository metadata.
+- Do not include compiled artifacts, caches, binary files, lockfiles unless needed for context.
+- For CPT, mix code with explanations, not only raw code.
+
+Output:
+- processed/extracted/github_text/*.jsonl
+- processed/cleaned/code_and_docs/github_code_cpt_text.jsonl
+
+Step 10: Extract StackExchange XML
+Inputs:
+- quantum_corpus/stackexchange/mathematics/*.xml
+- quantum_corpus/stackexchange/physics/*.xml
+- quantum_corpus/stackexchange/quantumcomputing/raw/*.xml
+
+Actions:
+- Parse XML with a streaming parser.
+- Extract Posts.xml first, then join comments/votes/tags if needed.
+- Convert HTML body to clean text with preserved code/math.
+- Filter for quantum-relevant tags and terms.
+- Prefer accepted answers, high-score answers, and clear conceptual explanations.
+- Remove low-quality posts, duplicates, spam, signatures, and irrelevant math/physics posts.
+
+Use:
+- For CPT: clean explanatory Q&A text can be included carefully.
+- For later instruction tuning: convert selected posts into question-answer pairs.
+
+Output:
+- processed/extracted/stackexchange_text/*.jsonl
+- processed/cleaned/stackexchange/quantum_relevant_posts.jsonl
+
+Step 11: Process Datasets And Binary Files
+Inputs:
+- VQE datasets, benchmark datasets, circuit datasets, generated quantum data, mathematical data.
+
+Rules:
+- Use QASM as text.
+- Use README, docs, code, schemas, and metadata as text.
+- Convert CSV/JSON/YAML to compact descriptions or structured examples.
+- Do not dump raw .pt, .jb, .hdf5, .npy, or .npz into CPT.
+- For binary arrays, create metadata summaries: shape, fields, qubit count, graph count, circuit family, optimization target, loss traces if available.
+
+Output:
+- processed/cleaned/circuits/qasm_cpt_text.jsonl
+- processed/cleaned/scientific_text/dataset_summaries.jsonl
+
+Step 12: Clean And Filter Globally
+Required filters:
+- Remove empty or near-empty text.
+- Remove repeated boilerplate.
+- Remove corrupted extraction text.
+- Remove pages dominated by references, indexes, or legal text.
+- Remove exact duplicates with hashing.
+- Remove near duplicates with MinHash or similar similarity checks.
+- Keep document-level train/validation split to avoid leakage.
+- Keep source metadata outside the final text field.
+
+Scientific preservation rules:
+- Keep math symbols.
+- Keep LaTeX.
+- Keep Dirac notation.
+- Keep theorem/proof/definition structure.
+- Keep code blocks.
+- Keep QASM.
+- Keep captions when they explain diagrams.
+- Keep tables only when readable.
+
+Step 13: Chunk For Qwen-3-8B CPT
+Recommended chunking:
+- Chunk by section when possible.
+- Use sliding windows for long sections.
+- Target 2,000 to 4,000 characters per chunk before tokenizer analysis.
+- Use overlap for papers/textbooks where derivations continue across paragraphs.
+- Keep code and QASM chunks structurally complete.
+- Do not split equations away from their explanation.
+
+Final training format:
+Use JSONL with one sample per line.
+
+Minimal CPT format:
+{"text": "..."}
+
+Recommended tracking:
+- Keep dataset_manifest.jsonl with source_path, source_type, category, hash, chunk_id, and cleaning method.
+- Keep the train_cpt.jsonl and val_cpt.jsonl simple for training.
+
+Step 14: Quality Report Before Training
+Create:
+processed/training_data/qwen3_8b_cpt/quality_report.txt
+
+Include:
+- number of documents processed
+- number of chunks
+- total characters
+- estimated tokens after Qwen tokenizer analysis
+- source mix by type
+- rejected file count and reasons
+- duplicate removal count
+- sampled extraction quality notes
+- train/validation split counts
+
+Recommended Training Data Mix For First Clean CPT
+- Papers: high priority.
+- Textbooks and lecture notes: high priority.
+- Documentation/tutorial prose: medium priority.
+- GitHub code/examples: medium priority.
+- QASM circuits: medium priority.
+- StackExchange: lower priority for CPT, higher priority later for instruction tuning.
+- Binary datasets: metadata/summaries only.
+- Raw images: not for text CPT; convert to captions/descriptions.
+
+Minimum Scripts To Create
+If scripts are added later, create them under:
+D:\QuantumLM\scripts\
+
+Recommended script folders:
+scripts/
+|-- inventory/
+|-- extraction/
+|-- cleaning/
+|-- chunking/
+|-- quality/
+|-- training/
+
+Recommended script order:
+1. inventory/build_manifest.py
+2. extraction/extract_pdfs.py
+3. extraction/extract_latex.py
+4. extraction/extract_figures_tables.py
+5. extraction/extract_docs_code.py
+6. extraction/extract_stackexchange.py
+7. cleaning/clean_scientific_text.py
+8. cleaning/clean_code_docs.py
+9. chunking/build_cpt_chunks.py
+10. training/build_qwen_cpt_jsonl.py
+11. quality/report_dataset_quality.py
+
+Final Output To Use For CPT
+D:\QuantumLM\quantum_corpus\processed\training_data\qwen3_8b_cpt\train_cpt.jsonl
+D:\QuantumLM\quantum_corpus\processed\training_data\qwen3_8b_cpt\val_cpt.jsonl
+
+These files should contain only clean text samples ready for continued pretraining.

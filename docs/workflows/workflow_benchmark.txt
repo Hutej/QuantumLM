@@ -1,0 +1,53 @@
+======================================================================
+QuantumLM Docling Benchmarking Workflow
+======================================================================
+
+PURPOSE
+----------------------------------------------------------------------
+This workflow explains how to execute empirical evaluations of different 
+Docling extraction parameters. The framework collects resource utilization 
+(RAM, VRAM, Time) alongside structural extraction statistics to recommend 
+the optimal configuration for high-fidelity scientific corpus building.
+
+INSTALLATION REQUIREMENTS
+----------------------------------------------------------------------
+To track memory and automatically plot visual metrics charts, you will 
+need to install:
+> pip install psutil matplotlib
+
+EXECUTION COMMANDS
+----------------------------------------------------------------------
+1. Evaluate a single research paper:
+   > python scripts/benchmark/benchmark_docling.py --paper path/to/paper.pdf
+
+2. Evaluate a large textbook:
+   > python scripts/benchmark/benchmark_docling.py --textbook path/to/textbook.pdf
+
+3. Evaluate a custom batch of documents:
+   > python scripts/benchmark/benchmark_docling.py --multi-papers "p1.pdf, p2.pdf, p3.pdf"
+
+4. Define a custom output directory:
+   > python scripts/benchmark/benchmark_docling.py --paper p.pdf --out-dir my_benchmark/
+
+EXPECTED OUTPUTS
+----------------------------------------------------------------------
+The benchmark writes output files inside the target output directory 
+(default is `quantum_corpus/processed/benchmark/`):
+
+- `benchmark_results.json`: Complete, machine-readable parameter database.
+- `benchmark_results.csv`: Flat data grid detailing performance metrics.
+- `benchmark_report.md`: Ranked list of options from best to worst.
+- `memory_vs_quality.png`: Scatter plot indicating RAM vs Extraction Quality.
+- `speed_vs_quality.png`: Scatter plot comparing runtime efficiency vs Quality.
+
+INTERPRETING RANKING SCORE
+----------------------------------------------------------------------
+Configurations are scored on a 0.0 to 1.0 scale using the following weights:
+- Quality (50%): Penalized if section hierarchy is violated or if 
+  bounding boxes (provenance) are missing.
+- Resource footprint (20%): Combined peak RAM and peak VRAM.
+- Speed (15%): Processing seconds.
+- Reliability (15%): Success vs crash rate.
+
+The top-ranked configuration in `benchmark_report.md` should be applied 
+directly to your `config/extraction.yaml` file.

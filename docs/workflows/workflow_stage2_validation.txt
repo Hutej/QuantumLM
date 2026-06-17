@@ -1,0 +1,37 @@
+QuantumLM Stage 2 Validation Workflow
+=====================================
+
+1. How to download models
+-------------------------
+Run the model downloader once before any extraction to cache ML models locally:
+  python scripts/setup/download_models.py
+
+2. How to verify offline mode
+-----------------------------
+Disable your network adapter, then run extraction on a single document:
+  python scripts/extraction/pipeline.py --document-id <your-uuid>
+If the extraction succeeds, offline mode is properly bound to `models/`.
+
+3. How to validate extraction quality
+-------------------------------------
+Run the standalone validator on a processed IR file:
+  python scripts/validation/validate_extraction.py --pdf <path-to-pdf> --ir <path-to-ir-json>
+This generates `validation_report.md` detailing if structural elements (equations, tables, sections) were correctly retrieved.
+
+4. How to benchmark different backends
+--------------------------------------
+Edit `config/extraction.yaml` and modify:
+  docling:
+    backend: "pypdfium2"  # Change from "docling_parse"
+Run pipeline on a single document:
+  python scripts/extraction/pipeline.py --document-id <your-uuid>
+Check `logs/extraction/` for Peak RAM and VRAM differences.
+
+5. How to safely process the full 644-document corpus
+-----------------------------------------------------
+Once you are satisfied with a 5-document sample:
+1. Ensure `config/extraction.yaml` has conservative limits (`queue_max_size: 5`, `images_scale: 1.0`).
+2. Run:
+     python scripts/extraction/pipeline.py
+3. The pipeline will process docs sequentially, save inventory state per-document, log RAM/VRAM usage, and automatically fallback to CPU on CUDA OOM.
+4. If a document fatally crashes the pipeline, restart it without `--force`. It will resume from the last saved document.

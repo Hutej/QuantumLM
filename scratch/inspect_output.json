@@ -1,0 +1,694 @@
+{
+  "DocumentConverter": {
+    "methods": [
+      {
+        "name": "convert",
+        "doc": "Convert one document fetched from a file path, URL, or DocumentStream.\n\nNote: If the document content is given as a string (Markdown or HTML\ncontent), use the `convert_string` method.\n\nArgs:\n    source: Source of input document given as file path, URL, or\n        DocumentStream.\n    headers: Optional headers given as a dictionary of string key-value pairs,\n        in case of URL input source.\n    raises_on_error: Whether to raise an error on the first conversion failure.\n        If False, errors are captured in the ConversionResult objects.\n    max_num_pages: Maximum number of pages accepted per document.\n        Documents exceeding this number will not be converted.\n    max_file_size: Maximum file size to convert.\n    page_range: Range of pages to convert.\n\nReturns:\n    The conversion result, which contains a `DoclingDocument` in the `document`\n        attribute, and metadata about the conversion process.\n\nRaises:\n    ConversionError: An error occurred during conversion.\n\nExamples:\n    Convert a local PDF file:\n\n    >>> from pathlib import Path\n    >>> converter = DocumentConverter()\n    >>> result = converter.convert(\"path/to/document.pdf\")\n    >>> print(result.document.export_to_markdown())\n\n    Convert a document from a URL:\n\n    >>> result = converter.convert(\"https://example.com/paper.pdf\")\n\n    Convert from an in-memory stream:\n\n    >>> from io import BytesIO\n    >>> from docling.datamodel.base_models import DocumentStream\n    >>> buf = BytesIO(b\"<html><body>Hello</body></html>\")\n    >>> stream = DocumentStream(name=\"page.html\", stream=buf)\n    >>> result = converter.convert(stream)"
+      },
+      {
+        "name": "convert_all",
+        "doc": "Convert multiple documents from file paths, URLs, or DocumentStreams.\n\nArgs:\n    source: Source of input documents given as an iterable of file paths, URLs,\n        or DocumentStreams.\n    headers: Optional headers given as a (single) dictionary of string\n        key-value pairs, in case of URL input source.\n    raises_on_error: Whether to raise an error on the first conversion failure.\n    max_num_pages: Maximum number of pages accepted per document.\n        Documents exceeding this number will not be converted.\n    max_file_size: Maximum file size in bytes. Documents exceeding this\n        limit will be skipped.\n    page_range: Range of pages to convert in each document.\n\nYields:\n    The conversion results, each containing a `DoclingDocument` in the\n        `document` attribute and metadata about the conversion process.\n\nRaises:\n    ConversionError: An error occurred during conversion.\n\nExamples:\n    Convert a batch of local files:\n\n    >>> from pathlib import Path\n    >>> converter = DocumentConverter()\n    >>> paths = list(Path(\"docs/\").glob(\"*.pdf\"))\n    >>> for result in converter.convert_all(paths):\n    ...     print(result.document.export_to_markdown()[:100])\n\n    Convert with a file size limit of 20 MB:\n\n    >>> results = converter.convert_all(\n    ...     paths, max_file_size=20 * 1024 * 1024\n    ... )"
+      },
+      {
+        "name": "convert_string",
+        "doc": "Convert a document given as a string using the specified format.\n\n        Only Markdown (`InputFormat.MD`) and HTML (`InputFormat.HTML`) formats\n        are supported. The content is wrapped in a `DocumentStream` and passed\n        to the main conversion pipeline.\n\n        Args:\n            content: The document content as a string.\n            format: The format of the input content.\n            name: The filename to associate with the document. If not provided, a\n                timestamp-based name is generated. The appropriate file extension (`md`\n                or `html`) is appended if missing.\n\n        Returns:\n            The conversion result, which contains a `DoclingDocument` in the `document`\n                attribute, and metadata about the conversion process.\n\n        Raises:\n            ValueError: If format is neither `InputFormat.MD` nor `InputFormat.HTML`.\n            ConversionError: An error occurred during conversion.\n\n        Examples:\n            Convert a Markdown string:\n\n            >>> from docling.datamodel.base_models import InputFormat\n            >>> converter = DocumentConverter()\n            >>> result = converter.convert_string(\n            ...     \"# Title\nSome text.\", format=InputFormat.MD\n            ... )\n            >>> print(result.document.export_to_markdown())\n\n            Convert an HTML string:\n\n            >>> result = converter.convert_string(\n            ...     \"<h1>Title</h1><p>Some text.</p>\",\n            ...     format=InputFormat.HTML,\n            ...     name=\"my_page\",\n            ... )\n        "
+      },
+      {
+        "name": "initialize_pipeline",
+        "doc": "Initialize the conversion pipeline for the selected format.\n\nArgs:\n    format: The input format for which to initialize the pipeline.\n\nRaises:\n    ConversionError: If no pipeline could be initialized for the\n        given format.\n    RuntimeError: If `artifacts_path` is set in\n        `docling.datamodel.settings.settings` when required by\n        the pipeline, but points to a non-directory file.\n    FileNotFoundError: If local model files are not found."
+      }
+    ],
+    "properties": [],
+    "doc": "Convert documents of various input formats to Docling documents.\n\n`DocumentConverter` is the main entry point for converting documents in Docling.\nIt handles various input formats (PDF, DOCX, PPTX, images, HTML, Markdown, etc.)\nand provides both single-document and batch conversion capabilities.\n\nThe conversion methods return a `ConversionResult` instance for each document,\nwhich wraps a `DoclingDocument` object if the conversion was successful, along\nwith metadata about the conversion process.\n\nAttributes:\n    allowed_formats: Allowed input formats.\n    format_to_options: Mapping of formats to their options.\n    initialized_pipelines: Cache of initialized pipelines keyed by\n        (pipeline class, options hash)."
+  },
+  "ConversionResult": {
+    "methods": [
+      {
+        "name": "construct",
+        "doc": null
+      },
+      {
+        "name": "copy",
+        "doc": "Returns a copy of the model.\n\n!!! warning \"Deprecated\"\n    This method is now deprecated; use `model_copy` instead.\n\nIf you need `include` or `exclude`, use:\n\n```python {test=\"skip\" lint=\"skip\"}\ndata = self.model_dump(include=include, exclude=exclude, round_trip=True)\ndata = {**data, **(update or {})}\ncopied = self.model_validate(data)\n```\n\nArgs:\n    include: Optional set or mapping specifying which fields to include in the copied model.\n    exclude: Optional set or mapping specifying which fields to exclude in the copied model.\n    update: Optional dictionary of field-value pairs to override field values in the copied model.\n    deep: If True, the values of fields that are Pydantic models will be deep-copied.\n\nReturns:\n    A copy of the model with included, excluded and updated fields as specified."
+      },
+      {
+        "name": "dict",
+        "doc": null
+      },
+      {
+        "name": "from_orm",
+        "doc": null
+      },
+      {
+        "name": "json",
+        "doc": null
+      },
+      {
+        "name": "load",
+        "doc": "Load a ConversionAssets."
+      },
+      {
+        "name": "model_construct",
+        "doc": "Creates a new instance of the `Model` class with validated data.\n\nCreates a new model setting `__dict__` and `__pydantic_fields_set__` from trusted or pre-validated data.\nDefault values are respected, but no other validation is performed.\n\n!!! note\n    `model_construct()` generally respects the `model_config.extra` setting on the provided model.\n    That is, if `model_config.extra == 'allow'`, then all extra passed values are added to the model instance's `__dict__`\n    and `__pydantic_extra__` fields. If `model_config.extra == 'ignore'` (the default), then all extra passed values are ignored.\n    Because no validation is performed with a call to `model_construct()`, having `model_config.extra == 'forbid'` does not result in\n    an error if extra values are passed, but they will be ignored.\n\nArgs:\n    _fields_set: A set of field names that were originally explicitly set during instantiation. If provided,\n        this is directly used for the [`model_fields_set`][pydantic.BaseModel.model_fields_set] attribute.\n        Otherwise, the field names from the `values` argument will be used.\n    values: Trusted or pre-validated data dictionary.\n\nReturns:\n    A new instance of the `Model` class with validated data."
+      },
+      {
+        "name": "model_copy",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_copy`](../concepts/models.md#model-copy)\n\nReturns a copy of the model.\n\n!!! note\n    The underlying instance's [`__dict__`][object.__dict__] attribute is copied. This\n    might have unexpected side effects if you store anything in it, on top of the model\n    fields (e.g. the value of [cached properties][functools.cached_property]).\n\nArgs:\n    update: Values to change/add in the new model. Note: the data is not validated\n        before creating the new model. You should trust this data.\n    deep: Set to `True` to make a deep copy of the model.\n\nReturns:\n    New model instance."
+      },
+      {
+        "name": "model_dump",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump`](../concepts/serialization.md#python-mode)\n\nGenerate a dictionary representation of the model, optionally specifying which fields to include or exclude.\n\nArgs:\n    mode: The mode in which `to_python` should run.\n        If mode is 'json', the output will only contain JSON serializable types.\n        If mode is 'python', the output may contain non-JSON-serializable Python objects.\n    include: A set of fields to include in the output.\n    exclude: A set of fields to exclude from the output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to use the field's alias in the dictionary key if defined.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A dictionary representation of the model."
+      },
+      {
+        "name": "model_dump_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump_json`](../concepts/serialization.md#json-mode)\n\nGenerates a JSON representation of the model using Pydantic's `to_json` method.\n\nArgs:\n    indent: Indentation to use in the JSON output. If None is passed, the output will be compact.\n    ensure_ascii: If `True`, the output is guaranteed to have all incoming non-ASCII characters escaped.\n        If `False` (the default), these characters will be output as-is.\n    include: Field(s) to include in the JSON output.\n    exclude: Field(s) to exclude from the JSON output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to serialize using field aliases.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A JSON string representation of the model."
+      },
+      {
+        "name": "model_json_schema",
+        "doc": "Generates a JSON schema for a model class.\n\nArgs:\n    by_alias: Whether to use attribute aliases or not.\n    ref_template: The reference template.\n    union_format: The format to use when combining schemas from unions together. Can be one of:\n\n        - `'any_of'`: Use the [`anyOf`](https://json-schema.org/understanding-json-schema/reference/combining#anyOf)\n        keyword to combine schemas (the default).\n        - `'primitive_type_array'`: Use the [`type`](https://json-schema.org/understanding-json-schema/reference/type)\n        keyword as an array of strings, containing each type of the combination. If any of the schemas is not a primitive\n        type (`string`, `boolean`, `null`, `integer` or `number`) or contains constraints/metadata, falls back to\n        `any_of`.\n    schema_generator: To override the logic used to generate the JSON schema, as a subclass of\n        `GenerateJsonSchema` with your desired modifications\n    mode: The mode in which to generate the schema.\n\nReturns:\n    The JSON schema for the given model class."
+      },
+      {
+        "name": "model_parametrized_name",
+        "doc": "Compute the class name for parametrizations of generic classes.\n\nThis method can be overridden to achieve a custom naming scheme for generic BaseModels.\n\nArgs:\n    params: Tuple of types of the class. Given a generic class\n        `Model` with 2 type variables and a concrete model `Model[str, int]`,\n        the value `(str, int)` would be passed to `params`.\n\nReturns:\n    String representing the new class where `params` are passed to `cls` as type variables.\n\nRaises:\n    TypeError: Raised when trying to generate concrete names for non-generic models."
+      },
+      {
+        "name": "model_post_init",
+        "doc": "Override this method to perform additional initialization after `__init__` and `model_construct`.\nThis is useful if you want to do some validation that requires the entire model to be initialized."
+      },
+      {
+        "name": "model_rebuild",
+        "doc": "Try to rebuild the pydantic-core schema for the model.\n\nThis may be necessary when one of the annotations is a ForwardRef which could not be resolved during\nthe initial attempt to build the schema, and automatic rebuilding fails.\n\nArgs:\n    force: Whether to force the rebuilding of the model schema, defaults to `False`.\n    raise_errors: Whether to raise errors, defaults to `True`.\n    _parent_namespace_depth: The depth level of the parent namespace, defaults to 2.\n    _types_namespace: The types namespace, defaults to `None`.\n\nReturns:\n    Returns `None` if the schema is already \"complete\" and rebuilding was not required.\n    If rebuilding _was_ required, returns `True` if rebuilding was successful, otherwise `False`."
+      },
+      {
+        "name": "model_validate",
+        "doc": "Validate a pydantic model instance.\n\nArgs:\n    obj: The object to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    from_attributes: Whether to extract data from object attributes.\n    context: Additional context to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nRaises:\n    ValidationError: If the object could not be validated.\n\nReturns:\n    The validated model instance."
+      },
+      {
+        "name": "model_validate_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [JSON Parsing](../concepts/json.md#json-parsing)\n\nValidate the given JSON data against the Pydantic model.\n\nArgs:\n    json_data: The JSON data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model.\n\nRaises:\n    ValidationError: If `json_data` is not a JSON string or the object could not be validated."
+      },
+      {
+        "name": "model_validate_strings",
+        "doc": "Validate the given object with string data against the Pydantic model.\n\nArgs:\n    obj: The object containing string data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model."
+      },
+      {
+        "name": "parse_file",
+        "doc": null
+      },
+      {
+        "name": "parse_obj",
+        "doc": null
+      },
+      {
+        "name": "parse_raw",
+        "doc": null
+      },
+      {
+        "name": "save",
+        "doc": "Serialize the full ConversionAssets to JSON."
+      },
+      {
+        "name": "schema",
+        "doc": null
+      },
+      {
+        "name": "schema_json",
+        "doc": null
+      },
+      {
+        "name": "update_forward_refs",
+        "doc": null
+      },
+      {
+        "name": "validate",
+        "doc": null
+      }
+    ],
+    "properties": [
+      {
+        "name": "legacy_document",
+        "doc": null
+      },
+      {
+        "name": "model_extra",
+        "doc": "Get extra fields set during validation.\n\nReturns:\n    A dictionary of extra fields, or `None` if `config.extra` is not set to `\"allow\"`."
+      },
+      {
+        "name": "model_fields_set",
+        "doc": "Returns the set of fields that have been explicitly set on this model instance.\n\nReturns:\n    A set of strings representing the fields that have been set,\n        i.e. that were not filled from defaults."
+      }
+    ],
+    "doc": "!!! abstract \"Usage Documentation\"\n    [Models](../concepts/models.md)\n\nA base class for creating Pydantic models.\n\nAttributes:\n    __class_vars__: The names of the class variables defined on the model.\n    __private_attributes__: Metadata about the private attributes of the model.\n    __signature__: The synthesized `__init__` [`Signature`][inspect.Signature] of the model.\n\n    __pydantic_complete__: Whether model building is completed, or if there are still undefined fields.\n    __pydantic_core_schema__: The core schema of the model.\n    __pydantic_custom_init__: Whether the model has a custom `__init__` function.\n    __pydantic_decorators__: Metadata containing the decorators defined on the model.\n        This replaces `Model.__validators__` and `Model.__root_validators__` from Pydantic V1.\n    __pydantic_generic_metadata__: A dictionary containing metadata about generic Pydantic models.\n        The `origin` and `args` items map to the [`__origin__`][genericalias.__origin__]\n        and [`__args__`][genericalias.__args__] attributes of [generic aliases][types-genericalias],\n        and the `parameter` item maps to the `__parameter__` attribute of generic classes.\n    __pydantic_parent_namespace__: Parent namespace of the model, used for automatic rebuilding of models.\n    __pydantic_post_init__: The name of the post-init method for the model, if defined.\n    __pydantic_root_model__: Whether the model is a [`RootModel`][pydantic.root_model.RootModel].\n    __pydantic_serializer__: The `pydantic-core` `SchemaSerializer` used to dump instances of the model.\n    __pydantic_validator__: The `pydantic-core` `SchemaValidator` used to validate instances of the model.\n\n    __pydantic_fields__: A dictionary of field names and their corresponding [`FieldInfo`][pydantic.fields.FieldInfo] objects.\n    __pydantic_computed_fields__: A dictionary of computed field names and their corresponding [`ComputedFieldInfo`][pydantic.fields.ComputedFieldInfo] objects.\n\n    __pydantic_extra__: A dictionary containing extra values, if [`extra`][pydantic.config.ConfigDict.extra]\n        is set to `'allow'`.\n    __pydantic_fields_set__: The names of fields explicitly set during instantiation.\n    __pydantic_private__: Values of private attributes set on the model instance."
+  },
+  "PdfPipelineOptions": {
+    "methods": [
+      {
+        "name": "construct",
+        "doc": null
+      },
+      {
+        "name": "copy",
+        "doc": "Returns a copy of the model.\n\n!!! warning \"Deprecated\"\n    This method is now deprecated; use `model_copy` instead.\n\nIf you need `include` or `exclude`, use:\n\n```python {test=\"skip\" lint=\"skip\"}\ndata = self.model_dump(include=include, exclude=exclude, round_trip=True)\ndata = {**data, **(update or {})}\ncopied = self.model_validate(data)\n```\n\nArgs:\n    include: Optional set or mapping specifying which fields to include in the copied model.\n    exclude: Optional set or mapping specifying which fields to exclude in the copied model.\n    update: Optional dictionary of field-value pairs to override field values in the copied model.\n    deep: If True, the values of fields that are Pydantic models will be deep-copied.\n\nReturns:\n    A copy of the model with included, excluded and updated fields as specified."
+      },
+      {
+        "name": "dict",
+        "doc": null
+      },
+      {
+        "name": "from_orm",
+        "doc": null
+      },
+      {
+        "name": "json",
+        "doc": null
+      },
+      {
+        "name": "model_construct",
+        "doc": "Creates a new instance of the `Model` class with validated data.\n\nCreates a new model setting `__dict__` and `__pydantic_fields_set__` from trusted or pre-validated data.\nDefault values are respected, but no other validation is performed.\n\n!!! note\n    `model_construct()` generally respects the `model_config.extra` setting on the provided model.\n    That is, if `model_config.extra == 'allow'`, then all extra passed values are added to the model instance's `__dict__`\n    and `__pydantic_extra__` fields. If `model_config.extra == 'ignore'` (the default), then all extra passed values are ignored.\n    Because no validation is performed with a call to `model_construct()`, having `model_config.extra == 'forbid'` does not result in\n    an error if extra values are passed, but they will be ignored.\n\nArgs:\n    _fields_set: A set of field names that were originally explicitly set during instantiation. If provided,\n        this is directly used for the [`model_fields_set`][pydantic.BaseModel.model_fields_set] attribute.\n        Otherwise, the field names from the `values` argument will be used.\n    values: Trusted or pre-validated data dictionary.\n\nReturns:\n    A new instance of the `Model` class with validated data."
+      },
+      {
+        "name": "model_copy",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_copy`](../concepts/models.md#model-copy)\n\nReturns a copy of the model.\n\n!!! note\n    The underlying instance's [`__dict__`][object.__dict__] attribute is copied. This\n    might have unexpected side effects if you store anything in it, on top of the model\n    fields (e.g. the value of [cached properties][functools.cached_property]).\n\nArgs:\n    update: Values to change/add in the new model. Note: the data is not validated\n        before creating the new model. You should trust this data.\n    deep: Set to `True` to make a deep copy of the model.\n\nReturns:\n    New model instance."
+      },
+      {
+        "name": "model_dump",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump`](../concepts/serialization.md#python-mode)\n\nGenerate a dictionary representation of the model, optionally specifying which fields to include or exclude.\n\nArgs:\n    mode: The mode in which `to_python` should run.\n        If mode is 'json', the output will only contain JSON serializable types.\n        If mode is 'python', the output may contain non-JSON-serializable Python objects.\n    include: A set of fields to include in the output.\n    exclude: A set of fields to exclude from the output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to use the field's alias in the dictionary key if defined.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A dictionary representation of the model."
+      },
+      {
+        "name": "model_dump_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump_json`](../concepts/serialization.md#json-mode)\n\nGenerates a JSON representation of the model using Pydantic's `to_json` method.\n\nArgs:\n    indent: Indentation to use in the JSON output. If None is passed, the output will be compact.\n    ensure_ascii: If `True`, the output is guaranteed to have all incoming non-ASCII characters escaped.\n        If `False` (the default), these characters will be output as-is.\n    include: Field(s) to include in the JSON output.\n    exclude: Field(s) to exclude from the JSON output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to serialize using field aliases.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A JSON string representation of the model."
+      },
+      {
+        "name": "model_json_schema",
+        "doc": "Generates a JSON schema for a model class.\n\nArgs:\n    by_alias: Whether to use attribute aliases or not.\n    ref_template: The reference template.\n    union_format: The format to use when combining schemas from unions together. Can be one of:\n\n        - `'any_of'`: Use the [`anyOf`](https://json-schema.org/understanding-json-schema/reference/combining#anyOf)\n        keyword to combine schemas (the default).\n        - `'primitive_type_array'`: Use the [`type`](https://json-schema.org/understanding-json-schema/reference/type)\n        keyword as an array of strings, containing each type of the combination. If any of the schemas is not a primitive\n        type (`string`, `boolean`, `null`, `integer` or `number`) or contains constraints/metadata, falls back to\n        `any_of`.\n    schema_generator: To override the logic used to generate the JSON schema, as a subclass of\n        `GenerateJsonSchema` with your desired modifications\n    mode: The mode in which to generate the schema.\n\nReturns:\n    The JSON schema for the given model class."
+      },
+      {
+        "name": "model_parametrized_name",
+        "doc": "Compute the class name for parametrizations of generic classes.\n\nThis method can be overridden to achieve a custom naming scheme for generic BaseModels.\n\nArgs:\n    params: Tuple of types of the class. Given a generic class\n        `Model` with 2 type variables and a concrete model `Model[str, int]`,\n        the value `(str, int)` would be passed to `params`.\n\nReturns:\n    String representing the new class where `params` are passed to `cls` as type variables.\n\nRaises:\n    TypeError: Raised when trying to generate concrete names for non-generic models."
+      },
+      {
+        "name": "model_post_init",
+        "doc": "Override this method to perform additional initialization after `__init__` and `model_construct`.\nThis is useful if you want to do some validation that requires the entire model to be initialized."
+      },
+      {
+        "name": "model_rebuild",
+        "doc": "Try to rebuild the pydantic-core schema for the model.\n\nThis may be necessary when one of the annotations is a ForwardRef which could not be resolved during\nthe initial attempt to build the schema, and automatic rebuilding fails.\n\nArgs:\n    force: Whether to force the rebuilding of the model schema, defaults to `False`.\n    raise_errors: Whether to raise errors, defaults to `True`.\n    _parent_namespace_depth: The depth level of the parent namespace, defaults to 2.\n    _types_namespace: The types namespace, defaults to `None`.\n\nReturns:\n    Returns `None` if the schema is already \"complete\" and rebuilding was not required.\n    If rebuilding _was_ required, returns `True` if rebuilding was successful, otherwise `False`."
+      },
+      {
+        "name": "model_validate",
+        "doc": "Validate a pydantic model instance.\n\nArgs:\n    obj: The object to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    from_attributes: Whether to extract data from object attributes.\n    context: Additional context to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nRaises:\n    ValidationError: If the object could not be validated.\n\nReturns:\n    The validated model instance."
+      },
+      {
+        "name": "model_validate_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [JSON Parsing](../concepts/json.md#json-parsing)\n\nValidate the given JSON data against the Pydantic model.\n\nArgs:\n    json_data: The JSON data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model.\n\nRaises:\n    ValidationError: If `json_data` is not a JSON string or the object could not be validated."
+      },
+      {
+        "name": "model_validate_strings",
+        "doc": "Validate the given object with string data against the Pydantic model.\n\nArgs:\n    obj: The object containing string data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model."
+      },
+      {
+        "name": "parse_file",
+        "doc": null
+      },
+      {
+        "name": "parse_obj",
+        "doc": null
+      },
+      {
+        "name": "parse_raw",
+        "doc": null
+      },
+      {
+        "name": "schema",
+        "doc": null
+      },
+      {
+        "name": "schema_json",
+        "doc": null
+      },
+      {
+        "name": "update_forward_refs",
+        "doc": null
+      },
+      {
+        "name": "validate",
+        "doc": null
+      }
+    ],
+    "properties": [
+      {
+        "name": "model_extra",
+        "doc": "Get extra fields set during validation.\n\nReturns:\n    A dictionary of extra fields, or `None` if `config.extra` is not set to `\"allow\"`."
+      },
+      {
+        "name": "model_fields_set",
+        "doc": "Returns the set of fields that have been explicitly set on this model instance.\n\nReturns:\n    A set of strings representing the fields that have been set,\n        i.e. that were not filled from defaults."
+      }
+    ],
+    "doc": "Configuration options for the PDF document processing pipeline.\n\nNotes:\n    - Enabling multiple features (OCR, table structure, formulas) increases the processing time significantly.\n        Enable only necessary features for your use case.\n    - For production systems processing large document volumes, implement a timeout protection (for instance, 90-120\n        seconds via `document_timeout` parameter).\n    - OCR requires a system installation of engines (Tesseract, EasyOCR). Verify the installation before enabling\n        OCR via `do_ocr=True`.\n    - RapidOCR has known issues with read-only filesystems (e.g., Databricks). Consider Tesseract or alternative\n        backends for distributed systems.\n\nSee Also:\n    - `examples/pipeline_options_advanced.py`: Comprehensive configuration examples."
+  },
+  "DoclingDocument": {
+    "methods": [
+      {
+        "name": "add_code",
+        "doc": "add_code.\n\n:param text: str:\n:param code_language: Optional[CodeLanguageLabel]: (Default value = None)\n:param orig: Optional[str]:  (Default value = None)\n:param caption: Optional[Union[TextItem:\n:param RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_comment",
+        "doc": "Adds a comment to the document, assigning it to the given targets.\n\n:param text: str:\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param targets: list[Union[DocItem, tuple[DocItem, tuple[int, int]]]]:  (Default value = None) Each list element\n    can be either a single DocItem or a tuple of a DocItem and a span range (start_inclusive, end_exclusive)."
+      },
+      {
+        "name": "add_document",
+        "doc": "Adds the content from the body of a DoclingDocument to this document under a specific parent.\n\n:param doc: DoclingDocument: The document whose content will be added\n:param parent: Optional[NodeItem]: The parent NodeItem under which new items are added (Default value = None)\n\n:returns: None"
+      },
+      {
+        "name": "add_field_heading",
+        "doc": "add_kv_heading.\n\n:param label: DocItemLabel:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)"
+      },
+      {
+        "name": "add_field_hint",
+        "doc": "add_field_hint.\n\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)"
+      },
+      {
+        "name": "add_field_item",
+        "doc": "add_kv_entry."
+      },
+      {
+        "name": "add_field_key",
+        "doc": "add_field_key.\n\n:param label: DocItemLabel:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)"
+      },
+      {
+        "name": "add_field_region",
+        "doc": "add_field_region.\n\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_field_value",
+        "doc": "add_field_value.\n\n:param label: DocItemLabel:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param kind: Optional[typing.Literal[\"read_only\", \"fillable\", \"fillable_with_hint\"]]:  (Default value = \"read_only\")"
+      },
+      {
+        "name": "add_form",
+        "doc": "add_form.\n\n:param graph: GraphData:\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_formula",
+        "doc": "add_formula.\n\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_group",
+        "doc": "add_group.\n\n:param label: Optional[GroupLabel]:  (Default value = None)\n:param name: Optional[str]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_heading",
+        "doc": "add_heading.\n\n:param label: DocItemLabel:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_inline_group",
+        "doc": "add_inline_group."
+      },
+      {
+        "name": "add_key_values",
+        "doc": "add_key_values.\n\n:param graph: GraphData:\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_list_group",
+        "doc": "add_list_group."
+      },
+      {
+        "name": "add_list_item",
+        "doc": "add_list_item.\n\n:param label: str:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_marker",
+        "doc": "add_marker.\n\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)"
+      },
+      {
+        "name": "add_node_items",
+        "doc": "Adds multiple NodeItems and their children under a parent in this document.\n\n:param node_items: list[NodeItem]: The NodeItems to be added\n:param doc: DoclingDocument: The document to which the NodeItems and their children belong\n:param parent: Optional[NodeItem]: The parent NodeItem under which new items are added (Default value = None)\n\n:returns: None"
+      },
+      {
+        "name": "add_ordered_list",
+        "doc": "add_ordered_list."
+      },
+      {
+        "name": "add_page",
+        "doc": "add_page.\n\n:param page_no: int:\n:param size: Size:"
+      },
+      {
+        "name": "add_picture",
+        "doc": "add_picture.\n\n:param data: Optional[list[PictureData]]: (Default value = None)\n:param caption: Optional[Union[TextItem:\n:param RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_table",
+        "doc": "add_table.\n\n:param data: TableData:\n:param caption: Optional[Union[TextItem, RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)\n:param label: DocItemLabel:  (Default value = DocItemLabel.TABLE)"
+      },
+      {
+        "name": "add_table_cell",
+        "doc": "Add a table cell to the table."
+      },
+      {
+        "name": "add_text",
+        "doc": "add_text.\n\n:param label: str:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_title",
+        "doc": "add_title.\n\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param parent: Optional[NodeItem]:  (Default value = None)"
+      },
+      {
+        "name": "add_unordered_list",
+        "doc": "add_unordered_list."
+      },
+      {
+        "name": "append_child_item",
+        "doc": "Adds an item."
+      },
+      {
+        "name": "check_version_is_compatible",
+        "doc": "Check if this document version is compatible with SDK schema version."
+      },
+      {
+        "name": "concatenate",
+        "doc": "Concatenate multiple documents into a single document."
+      },
+      {
+        "name": "construct",
+        "doc": null
+      },
+      {
+        "name": "copy",
+        "doc": "Returns a copy of the model.\n\n!!! warning \"Deprecated\"\n    This method is now deprecated; use `model_copy` instead.\n\nIf you need `include` or `exclude`, use:\n\n```python {test=\"skip\" lint=\"skip\"}\ndata = self.model_dump(include=include, exclude=exclude, round_trip=True)\ndata = {**data, **(update or {})}\ncopied = self.model_validate(data)\n```\n\nArgs:\n    include: Optional set or mapping specifying which fields to include in the copied model.\n    exclude: Optional set or mapping specifying which fields to exclude in the copied model.\n    update: Optional dictionary of field-value pairs to override field values in the copied model.\n    deep: If True, the values of fields that are Pydantic models will be deep-copied.\n\nReturns:\n    A copy of the model with included, excluded and updated fields as specified."
+      },
+      {
+        "name": "delete_items",
+        "doc": "Deletes an item, given its instance or ref, and any children it has."
+      },
+      {
+        "name": "delete_items_range",
+        "doc": "Deletes all NodeItems and their children in the range from the start NodeItem to the end NodeItem.\n\n:param start: NodeItem:  The starting NodeItem of the range\n:param end: NodeItem:  The ending NodeItem of the range\n:param start_inclusive: bool:  (Default value = True):  If True, the start NodeItem will also be deleted\n:param end_inclusive: bool:  (Default value = True):  If True, the end NodeItem will also be deleted\n\n:returns: None"
+      },
+      {
+        "name": "dict",
+        "doc": null
+      },
+      {
+        "name": "export_to_dict",
+        "doc": "Export to dict."
+      },
+      {
+        "name": "export_to_doclang",
+        "doc": "Export to Doclang."
+      },
+      {
+        "name": "export_to_doctags",
+        "doc": "Exports the document content to a DocumentToken format.\n\nOperates on a slice of the document's body as defined through arguments\nfrom_element and to_element; defaulting to the whole main_text.\n\n:param delim: str:  (Default value = \"\")  Deprecated\n:param from_element: int:  (Default value = 0)\n:param to_element: Optional[int]:  (Default value = None)\n:param labels: set[DocItemLabel]\n:param xsize: int:  (Default value = 500)\n:param ysize: int:  (Default value = 500)\n:param add_location: bool:  (Default value = True)\n:param add_content: bool:  (Default value = True)\n:param add_page_index: bool:  (Default value = True)\n:param # table specific flagsadd_table_cell_location: bool\n:param add_table_cell_text: bool:  (Default value = True)\n:param minified: bool:  (Default value = False)\n:param pages: set[int]: (Default value = None)\n:returns: The content of the document formatted as a DocTags string.\n:rtype: str"
+      },
+      {
+        "name": "export_to_document_tokens",
+        "doc": "Export to DocTags format."
+      },
+      {
+        "name": "export_to_element_tree",
+        "doc": "Export_to_element_tree."
+      },
+      {
+        "name": "export_to_html",
+        "doc": "Serialize to HTML."
+      },
+      {
+        "name": "export_to_markdown",
+        "doc": "Serialize to Markdown.\n\nOperates on a slice of the document's body as defined through arguments\nfrom_element and to_element; defaulting to the whole document.\n\n:param delim: Deprecated.\n:type delim: str = \"\\n\\n\"\n:param from_element: Body slicing start index (inclusive).\n        (Default value = 0).\n:type from_element: int = 0\n:param to_element: Body slicing stop index\n        (exclusive). (Default value = maxint).\n:type to_element: int = sys.maxsize\n:param labels: The set of document labels to include in the export. None falls\n    back to the system-defined default.\n:type labels: Optional[set[DocItemLabel]] = None\n:param strict_text: Deprecated.\n:type strict_text: bool = False\n:param escape_html: bool: Whether to escape HTML reserved characters in the\n    text content of the document. (Default value = True).\n:param escape_underscores: bool: Whether to escape underscores in the\n    text content of the document. (Default value = True).\n:type escape_underscores: bool = True\n:param image_placeholder: The placeholder to include to position\n    images in the markdown. (Default value = \"\\<!-- image --\\>\").\n:type image_placeholder: str = \"<!-- image -->\"\n:param image_mode: The mode to use for including images in the\n    markdown. (Default value = ImageRefMode.PLACEHOLDER).\n:type image_mode: ImageRefMode = ImageRefMode.PLACEHOLDER\n:param indent: The indent in spaces of the nested lists.\n    (Default value = 4).\n:type indent: int = 4\n:param included_content_layers: The set of layels to include in the export. None\n    falls back to the system-defined default.\n:type included_content_layers: Optional[set[ContentLayer]] = None\n:param page_break_placeholder: The placeholder to include for marking page\n    breaks. None means no page break placeholder will be used.\n:type page_break_placeholder: Optional[str] = None\n:param include_annotations: bool: Whether to include annotations in the export; only considered if item does not\n    have meta. (Default value = True).\n:type include_annotations: bool = True\n:param mark_annotations: bool: Whether to mark annotations in the export; only considered if item does not have\n    meta. (Default value = False).\n:type mark_annotations: bool = False\n:param compact_tables: bool: Whether to use compact table format without column padding. (Default value = False).\n:type compact_tables: bool = False\n:param traverse_pictures: bool: Whether to traverse into picture items and\n    serialize their text children. Must be set to True for scanned/image-based\n    PDFs processed with full-page OCR, where the layout model places all OCR\n    text as children of a top-level PictureItem. (Default value = False).\n:type traverse_pictures: bool = False\n:param use_legacy_annotations: bool: Deprecated; legacy annotations considered only when meta not present.\n:type use_legacy_annotations: Optional[bool] = None\n:param mark_meta: bool: Whether to mark meta in the export\n:type mark_meta: bool = False\n:returns: The exported Markdown representation.\n:rtype: str\n:param allowed_meta_names: Optional[set[str]]: Meta names to allow; None means all meta names are allowed.\n:type allowed_meta_names: Optional[set[str]] = None\n:param blocked_meta_names: Optional[set[str]]: Meta names to block; takes precedence over allowed_meta_names.\n:type blocked_meta_names: Optional[set[str]] = None"
+      },
+      {
+        "name": "export_to_text",
+        "doc": "Export to plain text.\n\nProduces clean plain text without any Markdown decoration. Heading\nmarkers (``#``), bold/italic markers, and hyperlink syntax are all\nstripped. List bullets (``-``), ordered list numbers, and table-cell\nseparators (``|``) are preserved as they aid readability.\n\n:param delim: Deprecated.\n:type delim: str = \"\\n\\n\"\n:param from_element: Body slicing start index (inclusive). (Default value = 0).\n:type from_element: int = 0\n:param to_element: Body slicing stop index (exclusive). (Default value = maxint).\n:type to_element: int = sys.maxsize\n:param labels: The set of document labels to include in the export. None falls\n    back to the system-defined default.\n:type labels: Optional[set[DocItemLabel]] = None\n:param page_no: If set, only content from this page is exported.\n:type page_no: Optional[int] = None\n:param included_content_layers: The set of layers to include. None falls back\n    to the system-defined default.\n:type included_content_layers: Optional[set[ContentLayer]] = None\n:param page_break_placeholder: String inserted at page boundaries. None means\n    no page-break marker is emitted.\n:type page_break_placeholder: Optional[str] = None\n:param traverse_pictures: bool: Whether to traverse into picture items and\n    include their text children. Must be set to True for scanned/image-based\n    PDFs processed with full-page OCR, where the layout model places all OCR\n    text as children of a top-level PictureItem. (Default value = False).\n:type traverse_pictures: bool = False\n:returns: The exported plain-text representation.\n:rtype: str"
+      },
+      {
+        "name": "export_to_vtt",
+        "doc": "Serializes the Docling document to WebVTT format.\n\nArgs:\n    included_content_layers: The content layers to serializes. If ommitted, the `DEFAULT_CONTENT_LAYERS` will\n        be serialized.\n    omit_hours_if_zero: If True, omit hours when they are 0 in the timings.\n    omit_voice_end: If True and cue blocks have a WebVTT cue voice span as the only component, omit the voice\n        end tag for brevity.\n\nReturns:\n    A string representation of the Docling document in WebVTT format."
+      },
+      {
+        "name": "extract_items_range",
+        "doc": "Extracts NodeItems and children in the range from the start NodeItem to the end as a new DoclingDocument.\n\n:param start: NodeItem:  The starting NodeItem of the range (must be a direct child of the document body)\n:param end: NodeItem:  The ending NodeItem of the range  (must be a direct child of the document body)\n:param start_inclusive: bool:  (Default value = True):  If True, the start NodeItem will also be extracted\n:param end_inclusive: bool:  (Default value = True):  If True, the end NodeItem will also be extracted\n:param delete: bool:  (Default value = False):  If True, extracted items are deleted in the original document\n\n:returns: DoclingDocument: A new document containing the extracted NodeItems and their children"
+      },
+      {
+        "name": "filter",
+        "doc": "Create a new document based on the provided filter parameters."
+      },
+      {
+        "name": "from_orm",
+        "doc": null
+      },
+      {
+        "name": "get_visualization",
+        "doc": "Get visualization of the document as images by page.\n\n:param show_label: Show labels on elements (applies to all visualizers).\n:type show_label: bool\n:param show_branch_numbering: Show branch numbering (reading order visualizer only).\n:type show_branch_numbering: bool\n:param visualizer: Which visualizer to use. One of 'reading_order' (default), 'key_value'.\n:type visualizer: str\n:param show_cell_id: Show cell IDs (key value visualizer only).\n:type show_cell_id: bool\n\n:returns: Dictionary mapping page numbers to PIL images.\n:rtype: dict[Optional[int], PILImage.Image]"
+      },
+      {
+        "name": "insert_code",
+        "doc": "Creates a new CodeItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param text: str:\n:param code_language: Optional[str]: (Default value = None)\n:param orig: Optional[str]:  (Default value = None)\n:param caption: Optional[Union[TextItem, RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: CodeItem: The newly created CodeItem item."
+      },
+      {
+        "name": "insert_document",
+        "doc": "Inserts the content from the body of a DoclingDocument into this document at a specific position.\n\n:param doc: DoclingDocument: The document whose content will be inserted\n:param sibling: NodeItem: The NodeItem after/before which the new items will be inserted\n:param after: bool: If True, insert after the sibling; if False, insert before (Default value = True)\n\n:returns: None"
+      },
+      {
+        "name": "insert_form",
+        "doc": "Creates a new FormItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param graph: GraphData:\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: FormItem: The newly created FormItem item."
+      },
+      {
+        "name": "insert_formula",
+        "doc": "Creates a new FormulaItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: FormulaItem: The newly created FormulaItem item."
+      },
+      {
+        "name": "insert_group",
+        "doc": "Creates a new GroupItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param label: Optional[GroupLabel]:  (Default value = None)\n:param name: Optional[str]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: GroupItem: The newly created GroupItem."
+      },
+      {
+        "name": "insert_heading",
+        "doc": "Creates a new SectionHeaderItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param level: LevelNumber:  (Default value = 1)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: SectionHeaderItem: The newly created SectionHeaderItem item."
+      },
+      {
+        "name": "insert_inline_group",
+        "doc": "Creates a new InlineGroup item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param name: Optional[str]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: InlineGroup: The newly created InlineGroup item."
+      },
+      {
+        "name": "insert_item_after_sibling",
+        "doc": "Inserts an item, given its node_item instance, after other as a sibling."
+      },
+      {
+        "name": "insert_item_before_sibling",
+        "doc": "Inserts an item, given its node_item instance, before other as a sibling."
+      },
+      {
+        "name": "insert_key_values",
+        "doc": "Creates a new KeyValueItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param graph: GraphData:\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: KeyValueItem: The newly created KeyValueItem item."
+      },
+      {
+        "name": "insert_list_group",
+        "doc": "Creates a new ListGroup item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param name: Optional[str]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: ListGroup: The newly created ListGroup item."
+      },
+      {
+        "name": "insert_list_item",
+        "doc": "Creates a new ListItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param text: str:\n:param enumerated: bool:  (Default value = False)\n:param marker: Optional[str]:  (Default value = None)\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: ListItem: The newly created ListItem item."
+      },
+      {
+        "name": "insert_node_items",
+        "doc": "Insert multiple NodeItems and their children at a specific position in the document.\n\n:param sibling: NodeItem: The NodeItem after/before which the new items will be inserted\n:param node_items: list[NodeItem]: The NodeItems to be inserted\n:param doc: DoclingDocument: The document to which the NodeItems and their children belong\n:param after: bool: If True, insert after the sibling; if False, insert before (Default value = True)\n\n:returns: None"
+      },
+      {
+        "name": "insert_picture",
+        "doc": "Creates a new PictureItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param annotations: Optional[list[PictureDataType]]: (Default value = None)\n:param image: Optional[ImageRef]:  (Default value = None)\n:param caption: Optional[Union[TextItem, RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: PictureItem: The newly created PictureItem item."
+      },
+      {
+        "name": "insert_table",
+        "doc": "Creates a new TableItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param data: TableData:\n:param caption: Optional[Union[TextItem, RefItem]]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param label: DocItemLabel:  (Default value = DocItemLabel.TABLE)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param annotations: Optional[list[TableAnnotationType]]: (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: TableItem: The newly created TableItem item."
+      },
+      {
+        "name": "insert_text",
+        "doc": "Creates a new TextItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param label: DocItemLabel:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: TextItem: The newly created TextItem item."
+      },
+      {
+        "name": "insert_title",
+        "doc": "Creates a new TitleItem item and inserts it into the document.\n\n:param sibling: NodeItem:\n:param text: str:\n:param orig: Optional[str]:  (Default value = None)\n:param prov: Optional[ProvenanceItem]:  (Default value = None)\n:param content_layer: Optional[ContentLayer]:  (Default value = None)\n:param formatting: Optional[Formatting]:  (Default value = None)\n:param hyperlink: Optional[Union[AnyUrl, Path]]:  (Default value = None)\n:param after: bool:  (Default value = True)\n\n:returns: TitleItem: The newly created TitleItem item."
+      },
+      {
+        "name": "iterate_items",
+        "doc": "Iterate elements with level."
+      },
+      {
+        "name": "json",
+        "doc": null
+      },
+      {
+        "name": "load_from_doctags",
+        "doc": "Load Docling document from lists of DocTags and Images."
+      },
+      {
+        "name": "load_from_json",
+        "doc": "load_from_json.\n\n:param filename: The filename to load a saved DoclingDocument from a .json.\n:type filename: Path\n\n:returns: The loaded DoclingDocument.\n:rtype: DoclingDocument"
+      },
+      {
+        "name": "load_from_yaml",
+        "doc": "load_from_yaml.\n\nArgs:\n    filename: The filename to load a YAML-serialized DoclingDocument from.\n\nReturns:\n    DoclingDocument: the loaded DoclingDocument"
+      },
+      {
+        "name": "model_construct",
+        "doc": "Creates a new instance of the `Model` class with validated data.\n\nCreates a new model setting `__dict__` and `__pydantic_fields_set__` from trusted or pre-validated data.\nDefault values are respected, but no other validation is performed.\n\n!!! note\n    `model_construct()` generally respects the `model_config.extra` setting on the provided model.\n    That is, if `model_config.extra == 'allow'`, then all extra passed values are added to the model instance's `__dict__`\n    and `__pydantic_extra__` fields. If `model_config.extra == 'ignore'` (the default), then all extra passed values are ignored.\n    Because no validation is performed with a call to `model_construct()`, having `model_config.extra == 'forbid'` does not result in\n    an error if extra values are passed, but they will be ignored.\n\nArgs:\n    _fields_set: A set of field names that were originally explicitly set during instantiation. If provided,\n        this is directly used for the [`model_fields_set`][pydantic.BaseModel.model_fields_set] attribute.\n        Otherwise, the field names from the `values` argument will be used.\n    values: Trusted or pre-validated data dictionary.\n\nReturns:\n    A new instance of the `Model` class with validated data."
+      },
+      {
+        "name": "model_copy",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_copy`](../concepts/models.md#model-copy)\n\nReturns a copy of the model.\n\n!!! note\n    The underlying instance's [`__dict__`][object.__dict__] attribute is copied. This\n    might have unexpected side effects if you store anything in it, on top of the model\n    fields (e.g. the value of [cached properties][functools.cached_property]).\n\nArgs:\n    update: Values to change/add in the new model. Note: the data is not validated\n        before creating the new model. You should trust this data.\n    deep: Set to `True` to make a deep copy of the model.\n\nReturns:\n    New model instance."
+      },
+      {
+        "name": "model_dump",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump`](../concepts/serialization.md#python-mode)\n\nGenerate a dictionary representation of the model, optionally specifying which fields to include or exclude.\n\nArgs:\n    mode: The mode in which `to_python` should run.\n        If mode is 'json', the output will only contain JSON serializable types.\n        If mode is 'python', the output may contain non-JSON-serializable Python objects.\n    include: A set of fields to include in the output.\n    exclude: A set of fields to exclude from the output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to use the field's alias in the dictionary key if defined.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A dictionary representation of the model."
+      },
+      {
+        "name": "model_dump_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [`model_dump_json`](../concepts/serialization.md#json-mode)\n\nGenerates a JSON representation of the model using Pydantic's `to_json` method.\n\nArgs:\n    indent: Indentation to use in the JSON output. If None is passed, the output will be compact.\n    ensure_ascii: If `True`, the output is guaranteed to have all incoming non-ASCII characters escaped.\n        If `False` (the default), these characters will be output as-is.\n    include: Field(s) to include in the JSON output.\n    exclude: Field(s) to exclude from the JSON output.\n    context: Additional context to pass to the serializer.\n    by_alias: Whether to serialize using field aliases.\n    exclude_unset: Whether to exclude fields that have not been explicitly set.\n    exclude_defaults: Whether to exclude fields that are set to their default value.\n    exclude_none: Whether to exclude fields that have a value of `None`.\n    exclude_computed_fields: Whether to exclude computed fields.\n        While this can be useful for round-tripping, it is usually recommended to use the dedicated\n        `round_trip` parameter instead.\n    round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].\n    warnings: How to handle serialization errors. False/\"none\" ignores them, True/\"warn\" logs errors,\n        \"error\" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].\n    fallback: A function to call when an unknown value is encountered. If not provided,\n        a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.\n    serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.\n    polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.\n\nReturns:\n    A JSON string representation of the model."
+      },
+      {
+        "name": "model_json_schema",
+        "doc": "Generates a JSON schema for a model class.\n\nArgs:\n    by_alias: Whether to use attribute aliases or not.\n    ref_template: The reference template.\n    union_format: The format to use when combining schemas from unions together. Can be one of:\n\n        - `'any_of'`: Use the [`anyOf`](https://json-schema.org/understanding-json-schema/reference/combining#anyOf)\n        keyword to combine schemas (the default).\n        - `'primitive_type_array'`: Use the [`type`](https://json-schema.org/understanding-json-schema/reference/type)\n        keyword as an array of strings, containing each type of the combination. If any of the schemas is not a primitive\n        type (`string`, `boolean`, `null`, `integer` or `number`) or contains constraints/metadata, falls back to\n        `any_of`.\n    schema_generator: To override the logic used to generate the JSON schema, as a subclass of\n        `GenerateJsonSchema` with your desired modifications\n    mode: The mode in which to generate the schema.\n\nReturns:\n    The JSON schema for the given model class."
+      },
+      {
+        "name": "model_parametrized_name",
+        "doc": "Compute the class name for parametrizations of generic classes.\n\nThis method can be overridden to achieve a custom naming scheme for generic BaseModels.\n\nArgs:\n    params: Tuple of types of the class. Given a generic class\n        `Model` with 2 type variables and a concrete model `Model[str, int]`,\n        the value `(str, int)` would be passed to `params`.\n\nReturns:\n    String representing the new class where `params` are passed to `cls` as type variables.\n\nRaises:\n    TypeError: Raised when trying to generate concrete names for non-generic models."
+      },
+      {
+        "name": "model_post_init",
+        "doc": "Override this method to perform additional initialization after `__init__` and `model_construct`.\nThis is useful if you want to do some validation that requires the entire model to be initialized."
+      },
+      {
+        "name": "model_rebuild",
+        "doc": "Try to rebuild the pydantic-core schema for the model.\n\nThis may be necessary when one of the annotations is a ForwardRef which could not be resolved during\nthe initial attempt to build the schema, and automatic rebuilding fails.\n\nArgs:\n    force: Whether to force the rebuilding of the model schema, defaults to `False`.\n    raise_errors: Whether to raise errors, defaults to `True`.\n    _parent_namespace_depth: The depth level of the parent namespace, defaults to 2.\n    _types_namespace: The types namespace, defaults to `None`.\n\nReturns:\n    Returns `None` if the schema is already \"complete\" and rebuilding was not required.\n    If rebuilding _was_ required, returns `True` if rebuilding was successful, otherwise `False`."
+      },
+      {
+        "name": "model_validate",
+        "doc": "Validate a pydantic model instance.\n\nArgs:\n    obj: The object to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    from_attributes: Whether to extract data from object attributes.\n    context: Additional context to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nRaises:\n    ValidationError: If the object could not be validated.\n\nReturns:\n    The validated model instance."
+      },
+      {
+        "name": "model_validate_json",
+        "doc": "!!! abstract \"Usage Documentation\"\n    [JSON Parsing](../concepts/json.md#json-parsing)\n\nValidate the given JSON data against the Pydantic model.\n\nArgs:\n    json_data: The JSON data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model.\n\nRaises:\n    ValidationError: If `json_data` is not a JSON string or the object could not be validated."
+      },
+      {
+        "name": "model_validate_strings",
+        "doc": "Validate the given object with string data against the Pydantic model.\n\nArgs:\n    obj: The object containing string data to validate.\n    strict: Whether to enforce types strictly.\n    extra: Whether to ignore, allow, or forbid extra data during model validation.\n        See the [`extra` configuration value][pydantic.ConfigDict.extra] for details.\n    context: Extra variables to pass to the validator.\n    by_alias: Whether to use the field's alias when validating against the provided input data.\n    by_name: Whether to use the field's name when validating against the provided input data.\n\nReturns:\n    The validated Pydantic model."
+      },
+      {
+        "name": "num_pages",
+        "doc": "num_pages."
+      },
+      {
+        "name": "parse_file",
+        "doc": null
+      },
+      {
+        "name": "parse_obj",
+        "doc": null
+      },
+      {
+        "name": "parse_raw",
+        "doc": null
+      },
+      {
+        "name": "print_element_tree",
+        "doc": "Print_element_tree."
+      },
+      {
+        "name": "replace_item",
+        "doc": "Replace item with new item."
+      },
+      {
+        "name": "save_as_doclang",
+        "doc": "Save the document as Doclang."
+      },
+      {
+        "name": "save_as_doctags",
+        "doc": "Save the document content to DocTags format."
+      },
+      {
+        "name": "save_as_document_tokens",
+        "doc": "Save the document content to a DocumentToken format."
+      },
+      {
+        "name": "save_as_html",
+        "doc": "Save to HTML."
+      },
+      {
+        "name": "save_as_json",
+        "doc": "Save as json."
+      },
+      {
+        "name": "save_as_markdown",
+        "doc": "Save to markdown."
+      },
+      {
+        "name": "save_as_vtt",
+        "doc": "Saves the Docling document to a file in WebVTT format.\n\nArgs:\n    filename: The path to the WebVTT file.\n    included_content_layers: The content layers to serializes. If ommitted, the `DEFAULT_CONTENT_LAYERS` will\n        be serialized.\n    omit_hours_if_zero: If True, omit hours when they are 0 in the timings.\n    omit_voice_end: If True and cue blocks have a WebVTT cue voice span as the only component, omit the voice\n        end tag for brevity."
+      },
+      {
+        "name": "save_as_yaml",
+        "doc": "Save as yaml."
+      },
+      {
+        "name": "schema",
+        "doc": null
+      },
+      {
+        "name": "schema_json",
+        "doc": null
+      },
+      {
+        "name": "transform_to_content_layer",
+        "doc": "transform_to_content_layer."
+      },
+      {
+        "name": "update_forward_refs",
+        "doc": null
+      },
+      {
+        "name": "validate",
+        "doc": null
+      },
+      {
+        "name": "validate_document",
+        "doc": "validate_document."
+      },
+      {
+        "name": "validate_misplaced_list_items",
+        "doc": "validate_misplaced_list_items."
+      },
+      {
+        "name": "validate_tree",
+        "doc": "validate_tree."
+      }
+    ],
+    "properties": [
+      {
+        "name": "model_extra",
+        "doc": "Get extra fields set during validation.\n\nReturns:\n    A dictionary of extra fields, or `None` if `config.extra` is not set to `\"allow\"`."
+      },
+      {
+        "name": "model_fields_set",
+        "doc": "Returns the set of fields that have been explicitly set on this model instance.\n\nReturns:\n    A set of strings representing the fields that have been set,\n        i.e. that were not filled from defaults."
+      }
+    ],
+    "doc": "DoclingDocument."
+  },
+  "DoclingDocument_fields": {
+    "schema_name": "typing.Literal['DoclingDocument']",
+    "version": "<class 'str'>",
+    "name": "<class 'str'>",
+    "origin": "typing.Optional[docling_core.types.doc.document.DocumentOrigin]",
+    "furniture": "<class 'docling_core.types.doc.document.GroupItem'>",
+    "body": "<class 'docling_core.types.doc.document.GroupItem'>",
+    "groups": "list[typing.Union[docling_core.types.doc.document.ListGroup, docling_core.types.doc.document.InlineGroup, docling_core.types.doc.document.GroupItem]]",
+    "texts": "list[typing.Union[docling_core.types.doc.document.TitleItem, docling_core.types.doc.document.SectionHeaderItem, docling_core.types.doc.document.ListItem, docling_core.types.doc.document.CodeItem, docling_core.types.doc.document.FormulaItem, docling_core.types.doc.document.FieldHeadingItem, docling_core.types.doc.document.FieldValueItem, docling_core.types.doc.document.TextItem]]",
+    "pictures": "list[docling_core.types.doc.document.PictureItem]",
+    "tables": "list[docling_core.types.doc.document.TableItem]",
+    "key_value_items": "list[docling_core.types.doc.document.KeyValueItem]",
+    "form_items": "list[docling_core.types.doc.document.FormItem]",
+    "field_regions": "list[docling_core.types.doc.document.FieldRegionItem]",
+    "field_items": "list[docling_core.types.doc.document.FieldItem]",
+    "pages": "dict[int, docling_core.types.doc.document.PageItem]"
+  }
+}

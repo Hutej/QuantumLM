@@ -1,0 +1,488 @@
+QuantumLM Folder Inventory
+
+Purpose
+QuantumLM is a quantum-computing-specific corpus being prepared for continued pretraining of Qwen-3-8B. The corpus is focused on quantum computing, quantum physics, quantum algorithms, quantum hardware, quantum error correction, quantum machine learning, quantum chemistry, quantum networking, quantum software engineering, symbolic mathematics, scientific notation, and scientific reasoning.
+
+Important Current Finding
+The useful corpus data is inside quantum_corpus/. The folder quantum_corpus/processed/ exists but is empty in the current scan. That means the cleaned CPT dataset should be generated there. The local venv/ folder is only an environment folder and should not be treated as corpus data.
+
+Top-Level Folder Summary
+- information.txt: project context and roadmap notes, 14,531 bytes.
+- manifests/: 2 manifest JSON files, 0.34 MB total.
+- quantum_corpus/: main data corpus, 30,072 files, 15.91 GB total.
+- venv/: local Python virtual environment, 872 files, 10.98 MB. Ignore for corpus cleaning and training.
+- scripts/: not present in the current scan.
+
+High-Level Tree
+QuantumLM/
+|-- information.txt
+|-- manifests/
+|   |-- papers_manifest/
+|   |   |-- papers_manifest.json
+|   |-- textbooks_manifest/
+|       |-- textbooks_manifest.json
+|-- quantum_corpus/
+|   |-- papers/
+|   |   |-- raw/
+|   |       |-- error_correction/
+|   |       |-- hardware/
+|   |       |-- quantum_algorithms/
+|   |       |-- quantum_chemistry/
+|   |       |-- quantum_compilers/
+|   |       |-- quantum_information/
+|   |       |-- quantum_ml/
+|   |       |-- quantum_networking/
+|   |       |-- surveys_and_reviews/
+|   |-- textbooks/
+|   |   |-- algorithms/
+|   |   |-- courses/
+|   |   |-- foundational/
+|   |   |-- lecture_notes/
+|   |   |-- quantum_information/
+|   |-- documentation/
+|   |   |-- cirq/
+|   |   |-- openqasm/
+|   |   |-- pennylane/
+|   |   |-- qiskit/
+|   |   |-- qsharp/
+|   |-- github/
+|   |   |-- compilers/
+|   |   |-- error_correction/
+|   |   |-- hardware_control/
+|   |   |-- quantum_chemistry/
+|   |   |-- simulators/
+|   |   |-- tensor_networks/
+|   |-- stackexchange/
+|   |   |-- mathematics/
+|   |   |-- physics/
+|   |   |-- quantumcomputing/
+|   |       |-- raw/
+|   |-- datasets/
+|   |   |-- benchmark_datasets/
+|   |   |-- circuit_datasets/
+|   |   |-- generated_quantum_data/
+|   |   |-- hardware_data/
+|   |   |-- mathematical_data/
+|   |   |-- optimization_traces/
+|   |   |-- vqe_datasets/
+|   |-- processed/
+|-- venv/
+
+Corpus Size Summary
+- papers: 760 files, 570.23 MB.
+- textbooks: 44 files, 167.64 MB.
+- documentation: 5,564 files, 464.90 MB.
+- github: 3,680 files, 228.78 MB.
+- stackexchange: 24 files, 12,096.92 MB.
+- datasets: 20,000 files, 2,764.51 MB.
+- processed: 0 files.
+
+Main File Types In quantum_corpus
+- .qasm: 8,756 files. Quantum circuit source data.
+- .pt: 8,700 files. PyTorch serialized graph/data objects, mainly VQE dataset material.
+- .py: 4,381 files. Python docs, examples, repos, tools, and dataset code.
+- .png: 1,346 files. Figures, documentation assets, diagrams, screenshots.
+- .json: 975 files. Metadata, docs data, manifests, examples, generated data.
+- .cpp: 564 files. C++ implementation code, mainly quantum software repositories.
+- .PDF/.pdf: 513 files. Papers, textbooks, lecture notes, mathematical PDFs, docs PDFs.
+- .rst: 408 files. Documentation source text.
+- .md: 383 files. READMEs, docs, tutorials, repo documentation.
+- .hpp: 347 files. C++ headers.
+- no extension: 322 files. Repo/config/data files that need file-by-file inspection.
+- .yaml: 310 files. Docs/config metadata.
+- .repr: 273 files. Cirq representation/test artifacts.
+- .cc: 264 files. C++/C source code.
+- .ipynb: 229 files. Jupyter notebooks.
+- .svg: 208 files. Vector figures and diagrams.
+- .h: 174 files. C/C++ headers.
+- .txt: 158 files. Text data and docs.
+- .qs: 119 files. Q# source files.
+- .yml: 115 files. Config/workflow files.
+- .tex: 52 files. LaTeX sources/assets.
+- images total across png, jpg, jpeg, gif, webp, svg: 1,655 files.
+- code-like files across py, ipynb, qs, cpp, hpp, cc, h, cs, js, ts: 6,238 files.
+
+Manifest Details
+Location: manifests/
+
+papers_manifest/papers_manifest.json
+- 380 indexed papers.
+- Fields include title, authors, year, abstract, category, source, DOI, pdf_url, pdf_path, metadata_path, has_pdf, has_latex_source.
+- Current issue: stored paths point to D:\datacollection\quantum_corpus\... instead of D:\QuantumLM\quantum_corpus\...
+- Use this file as the main source index for paper extraction after path normalization.
+
+textbooks_manifest/textbooks_manifest.json
+- 44 indexed textbook/lecture-note PDFs.
+- Fields include title, category, pdf_path, source_type, has_pdf.
+- Current issue: stored paths also point to D:\datacollection\...
+- Use this file as the main source index for textbook and lecture-note extraction after path normalization.
+
+Papers Folder
+Location: quantum_corpus/papers/raw/
+Total: 760 files, 570.23 MB.
+
+Structure
+Each paper has its own folder. Most paper folders contain:
+- paper.pdf
+- metadata.json
+
+Paper Category Breakdown
+- error_correction: 67 paper folders, 67 PDFs, 67 metadata files, 98.14 MB.
+- hardware: 38 paper folders, 38 PDFs, 38 metadata files, 86.04 MB.
+- quantum_algorithms: 68 paper folders, 68 PDFs, 68 metadata files, 97.72 MB.
+- quantum_chemistry: 21 paper folders, 21 PDFs, 21 metadata files, 24.97 MB.
+- quantum_compilers: 25 paper folders, 25 PDFs, 25 metadata files, 35.44 MB.
+- quantum_information: 54 paper folders, 54 PDFs, 54 metadata files, 57.79 MB.
+- quantum_ml: 44 paper folders, 44 PDFs, 44 metadata files, 73.25 MB.
+- quantum_networking: 43 paper folders, 43 PDFs, 43 metadata files, 48.98 MB.
+- surveys_and_reviews: 20 paper folders, 20 PDFs, 20 metadata files, 47.91 MB.
+
+What The Paper Data Contains
+- Research papers from OpenAlex, arXiv, journal/publisher PDFs, and review sources.
+- Scientific prose, abstracts, introductions, methods, algorithms, theorems, proofs, experiments, references, figures, captions, tables, and equations.
+- Quantum topics include Shor, Grover, QAOA, VQE, surface codes, stabilizer codes, superconducting qubits, trapped ions, neutral atoms, photonics, quantum networking, QML, Hamiltonian simulation, quantum chemistry, compilers, and fault tolerance.
+
+Examples By Category
+- error_correction: A Game of Surface Codes; An Introduction to Quantum Error Correction and Fault-Tolerant Quantum Computation; magic-state and logical-qubit papers.
+- hardware: superconducting qubits, photonic platforms, quantum-dot spin qubits, dispersive readout, circuit QED.
+- quantum_algorithms: variational algorithms, search algorithms, adiabatic quantum computation, VQE.
+- quantum_chemistry: molecular simulation, Trotter-Suzuki errors, fermionic Hamiltonians.
+- quantum_compilers: quantum compiler papers, topological compiling, large circuit optimization.
+- quantum_information: teleportation, entanglement, Bell inequalities, quantum correlations.
+- quantum_ml: barren plateaus, supervised QML speedups, initialization strategies, QML introductions.
+- quantum_networking: quantum repeaters, distributed quantum computing, quantum internet routing.
+- surveys_and_reviews: finance, QML reviews, qubit reviews, cloud/edge/quantum computing reviews.
+
+CPT Usefulness
+This is the highest-priority scientific-language source. It should teach the model paper style, terminology, mathematical explanations, quantum notation, hardware language, and research-level concepts.
+
+Cleaning Priority
+- Extract text page by page.
+- Preserve equations, symbols, Dirac notation, section headings, captions, algorithms, and theorem/proof blocks.
+- Remove duplicated headers, footers, page numbers, reference-heavy pages, broken extraction artifacts, and publisher boilerplate.
+
+Textbooks And Lecture Notes Folder
+Location: quantum_corpus/textbooks/
+Total: 44 PDF files, 167.64 MB.
+
+Subfolder Breakdown
+- algorithms: 1 file, 1.43 MB.
+- courses: 10 files, 1.27 MB.
+- foundational: 2 files, 9.14 MB.
+- lecture_notes: 26 files, 147.94 MB.
+- quantum_information: 5 files, 7.86 MB.
+
+algorithms/
+- Quantum Algorithms via Linear Algebra.pdf
+- Usefulness: algorithmic explanations, linear algebra view of quantum algorithms.
+
+courses/
+- applications_of_grover_search_algorithm.pdf
+- basic_of_quantum_mechanics.pdf
+- classical_computation_model.pdf
+- cluster_states.pdf
+- fault_tolerant_quantum_computation.pdf
+- how_to_build_your_own_quantum_computer.pdf
+- introduction_to_superconducting_charge_qubits.pdf
+- quantum_circuit_and_simple_quantum_algorithm.pdf
+- quantum_computation_model.pdf
+- quantum_error_correction.pdf
+- Usefulness: compact course notes on basic mechanics, circuits, Grover, cluster states, fault tolerance, and hardware.
+
+foundational/
+- Quantum Computation And Quantum Information - 10th Anniversary Edition.pdf
+- Quantum Computing for Computer Scientists by Noson S. Yanofsky, Mirco A. Mannucci (z-lib.org).pdf
+- Usefulness: core conceptual foundation and standard terminology for quantum computation and information.
+
+lecture_notes/
+- error_correction_notes_1.pdf
+- error_correction_notes_2.pdf
+- error_correction_notes_3.pdf
+- error_correction_notes_4.pdf
+- error_correction_notes_5.pdf
+- fault_tolerent.pdf
+- fault_tolerent2.pdf
+- logic_synthesis_for_fault_tolerance_quantum_computer.pdf
+- Preskill Physics 219.pdf
+- Preskill Physics 229.pdf
+- preskill_error_correction.pdf
+- quantum_computing_architecture_and_hardware.pdf
+- quantum_computing_with_trapped_ion.pdf
+- quantum_electrical_circuits.pdf
+- quantum_electrical_circuits_lecture_notes.pdf
+- quantum_machine_learning.pdf
+- quantum_mechanics.pdf
+- quantum-computing_using_trapped_cold_ions.pdf
+- superconducting_quantum_circuits.pdf
+- superconducting_qubits_and_the_physics_of_josephson_junction.pdf
+- superconducting_qubits_coupled_to_microwave_photons.pdf
+- superconduction_quantum_circuits.pdf
+- surface_code.pdf
+- trapped_ion_quantum_computing.pdf
+- variational_quantum_algorithms.pdf
+- variationl_quantum_circuits_for_machine_learning.pdf
+- Usefulness: the most important textbook subfolder by size. It covers Preskill notes, error correction, trapped ions, superconducting circuits, QML, architecture, hardware, and variational algorithms.
+
+quantum_information/
+- quantum_entropy.pdf
+- quantum_entropy_ppt.pdf
+- quantum_information_lecture_notes.pdf
+- quantum_information_theory_notes.pdf
+- theory_of_quantum-information.pdf
+- Usefulness: entropy, quantum information theory, and lecture-style explanations.
+
+CPT Usefulness
+Textbooks and lecture notes are high-priority because they provide cleaner explanations than papers and better continuity for definitions, derivations, and conceptual learning.
+
+Documentation Folder
+Location: quantum_corpus/documentation/
+Total: 5,564 files, 464.90 MB.
+
+documentation/cirq/
+- Main nested folder: Cirq
+- 2,209 files, 30.25 MB.
+- Main types: .py 1,186; .json 282; .repr 273; .ipynb 69; .md 59; no extension 46; .json_inward 40; .repr_inward 40.
+- Contains Cirq docs, examples, Python source, notebooks, serialized examples, representation/test artifacts, and documentation files.
+- CPT use: quantum circuit programming, Cirq APIs, Python workflows, simulator examples.
+- Cleaning note: keep docs, examples, notebooks, and meaningful source code; filter representation artifacts unless they contain useful examples.
+
+documentation/openqasm/
+- Main nested folder: openqasm
+- 338 files, 3.81 MB.
+- Main types: .yaml 77; .tex 33; .pdf 32; .svg 32; .qasm 32; .rst 25; .py 25; no extension 15.
+- Contains OpenQASM specification material, LaTeX, PDFs, RST docs, QASM examples, diagrams, and supporting files.
+- CPT use: quantum circuit language syntax, formal circuit representation, OpenQASM examples.
+- Cleaning note: preserve QASM code blocks and specification text; convert figures/circuit diagrams into captions or structured text.
+
+documentation/pennylane/
+- Main nested folder: qml
+- 2,133 files, 316.65 MB.
+- Main types: .png 1,232; .py 239; .json 230; .in 84; .svg 77; .jpeg 42; .jpg 35; .txt 22.
+- Contains PennyLane QML demonstrations, examples, many images/plots, Python demos, JSON metadata, and static demonstration assets.
+- CPT use: QML tutorials, variational circuits, quantum ML demos, hybrid quantum-classical workflows.
+- Cleaning note: extract tutorial text/code first. Use image captions/descriptions only after checking quality. Do not put raw images into text CPT.
+
+documentation/qiskit/
+- Main nested folder: qiskit-tutorials
+- 82 files, 12.99 MB.
+- Main types: .ipynb 26; .sample 14; no extension 13; .png 8; .md 7; .yml 5; .txt 2.
+- Contains Qiskit tutorial notebooks, images, markdown docs, and project support files.
+- CPT use: Qiskit workflows, algorithm examples, circuits, practical notebook-style explanations.
+- Cleaning note: extract markdown and code cells from notebooks; remove execution noise and large outputs.
+
+documentation/qsharp/
+- Main nested folder: Quantum
+- 802 files, 101.20 MB.
+- Main types: .yaml 188; .qs 119; .md 102; .csproj 65; .ipynb 54; .cs 52; .dat 31; .json 29.
+- Contains Microsoft Q# docs, samples, Q# source files, C# project files, notebooks, chemistry/simulation examples, and tutorial material.
+- CPT use: Q# language, quantum SDK examples, algorithms, chemistry, samples, and simulation workflows.
+- Cleaning note: keep Q# code and explanations together; remove project/build noise when it does not teach quantum content.
+
+GitHub Folder
+Location: quantum_corpus/github/
+Total: 3,680 files, 228.78 MB.
+
+github/compilers/tket/
+- 1,128 files, 19.63 MB.
+- Main types: .cpp 442; .hpp 284; .py 128; .md 42; no extension 35; .txt 26; plus QASM and build/config files.
+- Contains quantum compiler source code, Python bindings/examples, C++ implementation, docs, tests, and QASM-related material.
+- CPT use: quantum compilation, circuit optimization, transpilation concepts, compiler engineering.
+
+github/error_correction/Stim/
+- 912 files, 21.70 MB.
+- Main types: .cc 264; .py 236; .h 160; .js 63; .svg 40; .md 29; .inl 26; .gltf 20.
+- Contains Stim simulator/error-correction code, source files, Python utilities, docs, visual assets, and tests.
+- CPT use: stabilizer simulation, error-correction code patterns, detector error models, syndrome-style reasoning.
+
+github/hardware_control/qiskit-experiments/
+- 378 files, 16.97 MB.
+- Main types: .py 244; .rst 47; .sample 14; no extension 12; .json 9; .yaml 9; .md 9.
+- Contains Qiskit experiment tooling, calibration/experiment logic, docs, and tests.
+- CPT use: hardware experiments, calibration workflows, experiment classes, quantum backend usage.
+
+github/quantum_chemistry/OpenFermion/
+- 549 files, 114.55 MB.
+- Main types: .py 353; .hdf5 39; no extension 30; .txt 25; .md 16; .ipynb 15.
+- Contains OpenFermion code, chemistry operators, transformations, examples, notebooks, and binary HDF5 data.
+- CPT use: quantum chemistry workflows, fermionic operators, Hamiltonians, Jordan-Wigner/Bravyi-Kitaev style transformations.
+- Cleaning note: keep code, docs, and notebooks; summarize binary HDF5 files instead of adding raw binary data.
+
+github/simulators/qulacs/
+- 418 files, 4.18 MB.
+- Main types: .cpp 118; .hpp 61; .py 42; .rst 22; .md 19; .bat 18; no extension 17.
+- Contains simulator source code, C++/Python APIs, docs, and examples.
+- CPT use: quantum simulator implementation, state-vector simulation, gates, observables, backend concepts.
+
+github/tensor_networks/quimb/
+- 295 files, 51.74 MB.
+- Main types: .py 168; .ipynb 40; .png 19; .md 15; no extension 14; .sample 14.
+- Contains tensor-network library code, examples, notebooks, diagrams, and docs.
+- CPT use: tensor networks, contractions, many-body quantum systems, simulation patterns.
+
+GitHub Cleaning Notes
+- Keep README, docs, examples, tests, and source files that teach APIs or algorithms.
+- Remove caches, compiled artifacts, generated build files, binary blobs, and repetitive config unless they provide useful context.
+- Chunk code by file/function/class/example rather than arbitrary character windows.
+
+StackExchange Folder
+Location: quantum_corpus/stackexchange/
+Total: 24 XML files, 12,096.92 MB.
+
+Structure Difference
+- mathematics and physics store XML files directly in their site folders.
+- quantumcomputing stores XML files under quantumcomputing/raw/.
+
+mathematics/
+- 8 XML files, 10,080.91 MB.
+- Badges.xml: 134.89 MB.
+- Comments.xml: 1,140.38 MB.
+- PostHistory.xml: 5,082.86 MB.
+- PostLinks.xml: 28.66 MB.
+- Posts.xml: 2,784.39 MB.
+- Tags.xml: 0.16 MB.
+- Users.xml: 157.74 MB.
+- Votes.xml: 751.84 MB.
+- CPT use: only filtered quantum/math-relevant explanatory material. Do not ingest the full dump raw.
+
+physics/
+- 8 XML files, 1,850.59 MB.
+- Badges.xml: 33.51 MB.
+- Comments.xml: 204.09 MB.
+- PostHistory.xml: 932.55 MB.
+- PostLinks.xml: 7.88 MB.
+- Posts.xml: 486.61 MB.
+- Tags.xml: 0.07 MB.
+- Users.xml: 53.23 MB.
+- Votes.xml: 132.65 MB.
+- CPT use: quantum mechanics, quantum information, hardware, and conceptual physics posts after filtering.
+
+quantumcomputing/raw/
+- 8 XML files, 165.41 MB.
+- Badges.xml: 3.51 MB.
+- Comments.xml: 10.83 MB.
+- PostHistory.xml: 85.07 MB.
+- PostLinks.xml: 0.37 MB.
+- Posts.xml: 50.06 MB.
+- Tags.xml: 0.03 MB.
+- Users.xml: 7.47 MB.
+- Votes.xml: 8.09 MB.
+- CPT use: strongest StackExchange source for quantum computing Q&A.
+
+StackExchange Cleaning Notes
+- Use a streaming XML parser because the mathematics files are very large.
+- Start with Posts.xml and Tags.xml.
+- Extract questions, accepted answers, high-score answers, tags, titles, and body text.
+- Convert HTML to clean text while preserving code, math, and links when useful.
+- Filter by quantum tags and terms.
+- Do not include votes, badges, users, or raw post history in CPT text unless converted into useful metadata.
+
+Datasets Folder
+Location: quantum_corpus/datasets/
+Total: 20,000 files, 2,764.51 MB.
+
+benchmark_datasets/mqt-bench/
+- 150 files, 2.64 MB.
+- Main types: .py 63; .md 22; no extension 14; .sample 14; .yml 10.
+- Contains benchmark tooling and documentation for quantum circuit benchmarks.
+- CPT use: circuit benchmark descriptions, code examples, benchmark workflow docs.
+
+circuit_datasets/MNISQ-quantum-circuit-dataset/
+- 134 files, 8.73 MB.
+- Main types: .py 61; no extension 18; .sample 14; .ipynb 7; .csv 4.
+- Contains MNISQ circuit dataset code, notebooks, CSV data, and support files.
+- CPT use: quantum circuit dataset descriptions, preprocessing examples, small structured data summaries.
+
+generated_quantum_data/QDataSet/
+- 68 files, 0.58 MB.
+- Main types: .py 28; .sample 14; no extension 13; .ipynb 5; .gitkeep 2.
+- Contains generated quantum data tools/examples.
+- CPT use: generated simulation workflow descriptions and code examples.
+
+hardware_data/
+- Current state: placeholder tree with 0 files.
+- Subfolders: calibration_data, hardware_papers, ibm_backend_data, noise_models, pulse_data, topology_maps.
+- CPT use: none yet, because it is empty.
+- Future role: hardware calibration, backend snapshots, noise models, pulse data, topology maps.
+
+mathematical_data/
+- 2,136 files, 105.95 MB.
+- Subfolders:
+  - equations: 0 files.
+  - latex_sources: 0 files.
+  - linear_algebra: 6 PDF files, 37.88 MB.
+  - proofs: 0 files.
+  - quantum_mechanics: 34 PDF files, 27.28 MB.
+  - symbolic_math: 2,096 files, 40.79 MB.
+- symbolic_math main types: .py 1,589; .rst 306; .svg 50; .md 30; no extension 25.
+- CPT use: symbolic math code/docs, linear algebra, quantum mechanics PDFs, equation and operator vocabulary.
+- Cleaning note: empty equation/latex/proofs folders are placeholders; symbolic_math appears to contain real source/docs.
+
+optimization_traces/
+- Current state: 0 files.
+- CPT use: none yet.
+- Future role: VQE/QAOA optimization trajectories, loss curves, parameter histories, reasoning traces.
+
+vqe_datasets/VQE-generated-dataset/
+- 17,512 files, 2,646.62 MB.
+- Main types: .qasm 8,700; .pt 8,700; .jb 69; .sample 14; no extension and support files.
+- Contains a large VQE generated dataset with QASM circuits, PyTorch graph/data files, trained model/accuracy joblib files, examples, and processed graph data.
+- CPT use: QASM circuit text, metadata summaries, README/docs, and code.
+- Do not train directly on .pt or .jb binary files. Summarize them as metadata if needed.
+
+Processed Folder
+Location: quantum_corpus/processed/
+Current state: empty.
+
+Recommended Future Structure
+quantum_corpus/processed/
+|-- inventory/
+|-- extracted/
+|   |-- papers_text/
+|   |-- textbooks_text/
+|   |-- documentation_text/
+|   |-- github_text/
+|   |-- stackexchange_text/
+|   |-- qasm_text/
+|   |-- equations/
+|   |-- tables/
+|   |-- figures/
+|   |-- circuit_diagrams/
+|-- cleaned/
+|   |-- scientific_text/
+|   |-- code_and_docs/
+|   |-- stackexchange/
+|   |-- equations/
+|   |-- circuits/
+|-- chunks/
+|-- training_data/
+|   |-- qwen3_8b_cpt/
+
+Training-Readiness Summary
+- Ready for extraction now: papers, textbooks, lecture notes, documentation, GitHub code/docs, QASM circuit files, StackExchange XML.
+- Needs path normalization first: both manifest files.
+- Needs strict filtering: StackExchange mathematics and physics dumps.
+- Needs modality-aware handling: images, SVGs, tables, diagrams, and circuit diagrams.
+- Needs metadata summaries instead of raw ingestion: .pt, .jb, .hdf5, .npy, .npz, large binary files.
+- Empty placeholders: quantum_corpus/processed, datasets/hardware_data, datasets/optimization_traces, datasets/mathematical_data/equations, datasets/mathematical_data/latex_sources, datasets/mathematical_data/proofs.
+
+Recommended Corpus Priority For Continued Pretraining
+1. Papers: highest priority scientific research text.
+2. Textbooks and lecture notes: highest priority conceptual and mathematical teaching text.
+3. Documentation/tutorials: medium-high priority for quantum SDK and implementation fluency.
+4. GitHub README/docs/examples/source: medium priority for engineering adaptation.
+5. QASM files: medium priority for circuit syntax and quantum program structure.
+6. StackExchange quantumcomputing: useful after cleaning, especially for explanations.
+7. StackExchange physics/mathematics: useful only after strong quantum filtering.
+8. Binary datasets: use only derived metadata or summaries, not raw binary contents.
+
+What Should Not Go Directly Into CPT Text
+- venv files.
+- Raw XML dumps.
+- Raw image bytes.
+- Raw .pt, .jb, .hdf5, .npy, .npz binary files.
+- Build outputs, caches, lockfiles, compiled artifacts, and repeated generated files.
+- Broken PDF extraction artifacts.
+- Massive reference sections, indexes, page numbers, duplicated headers/footers, and legal boilerplate.
+
+Final Inventory Conclusion
+The folder contains a strong quantum-specialized corpus with research papers, textbooks, lecture notes, SDK documentation, quantum software repositories, StackExchange dumps, QASM circuits, VQE datasets, symbolic math material, and placeholders for future hardware/optimization data. The next correct action is not more collection; it is path normalization, extraction, cleaning, modality-aware conversion, chunking, and writing clean CPT JSONL files under quantum_corpus/processed/training_data/qwen3_8b_cpt/.

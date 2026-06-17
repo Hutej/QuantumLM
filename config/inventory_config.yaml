@@ -1,0 +1,17 @@
+project:
+  name: "QuantumLM"
+  phase: "Phase 1 - Scientific Corpus"
+  schema_version: "1.0.0"
+  pipeline_version: "1.0.0"
+
+paths:
+  papers_dir: "quantum_corpus/papers/raw"
+  textbooks_dir: "quantum_corpus/textbooks"
+  papers_manifest: "manifests/papers_manifest/papers_manifest.json"
+  textbooks_manifest: "manifests/textbooks_manifest/textbooks_manifest.json"
+  output_dir: "quantum_corpus/processed/inventory"
+  inventory_file: "normalized_inventory.jsonl"
+  stats_file: "inventory_stats.json"
+
+uuid:
+  namespace: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"

@@ -1,0 +1,61 @@
+======================================================================
+QuantumLM Workflow: Stage 2A - Scientific Extraction Engine
+======================================================================
+
+PURPOSE
+----------------------------------------------------------------------
+To extract raw, structured text, metadata, and mathematical notation from 
+PDFs using a resilient, multi-parser approach. Output is safely converted 
+into the canonical Intermediate Representation (IR).
+
+This architecture supports incremental processing, automatic resumes, 
+and detailed human-readable reports, making it production-ready for 
+large corpora.
+
+INSTALLATION REQUIREMENTS
+----------------------------------------------------------------------
+> pip install requests pyyaml
+> pip install docling
+
+(Optional) GROBID Engine:
+> docker run -t --rm -p 8070:8070 lfoppiano/grobid:0.8.0
+
+EXECUTION COMMANDS & ARGUMENTS
+----------------------------------------------------------------------
+The pipeline is designed to be highly controllable for testing and 
+production via CLI arguments.
+
+1. Test the router and infrastructure (Dry Run)
+   > python scripts/extraction/pipeline.py --dry-run
+
+2. Small Batch Testing
+   Process only the first 5 pending documents:
+   > python scripts/extraction/pipeline.py --limit 5
+
+3. Single Document Debugging
+   > python scripts/extraction/pipeline.py --document-id <your-uuid-here>
+
+4. Recover Failed Documents
+   Reprocess ONLY the documents that failed in a previous run:
+   > python scripts/extraction/pipeline.py --retry-failed
+
+5. Production Incremental Run
+   Simply run the script. It automatically skips existing IR files. If power
+   is lost, running it again seamlessly picks up where it left off.
+   > python scripts/extraction/pipeline.py
+
+6. Full Forced Reprocessing
+   Ignores existing IRs and forces a full recreation of all documents:
+   > python scripts/extraction/pipeline.py --force
+
+EXPECTED OUTPUTS
+----------------------------------------------------------------------
+- Individual `<document_id>.json` files in `quantum_corpus/processed/ir/`.
+- `quantum_corpus/processed/reports/extraction_statistics.json`
+- `quantum_corpus/processed/reports/extraction_report.md`
+- Timestamped logs in `logs/extraction/` (Main logs & parser error isolation).
+
+COMMON PARSER FAILURES & RECOVERY
+----------------------------------------------------------------------
+- Validation Failed (Zero sections/paragraphs): Means the PDF is likely an image. Future stages (PaddleOCR) will fix this.
+- Docling Failures: View `logs/extraction/parser_errors_*.log`. Then run `--retry-failed` after fixing issues.

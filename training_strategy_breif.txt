@@ -1,0 +1,74 @@
+Step 1:
+Qwen3-8B-Base -> train on papers + textbooks -> save checkpoint/adaptor
+
+Step 2:
+Step 1 checkpoint -> train on Step 2 data + small amount of Step 1 data -> save new checkpoint
+
+So the answer is:
+
+Use the saved model from the previous step, and mix some old high-quality data with the new stage data.
+
+Do not restart from original Qwen3 every time.
+Do not train only on Step 2 data unless you accept forgetting.
+Do not dump all previous data again fully every time, because that wastes compute and can overfit.
+
+Best simple ratio:
+
+Stage 2 dataset:
+70-85% new Step 2 data
+15-30% old Step 1 replay data
+Example:
+
+Step 1:
+
+papers + textbooks
+Step 2, math/equation enrichment:
+
+70% equations / LaTeX / math-heavy cleaned data
+30% selected papers + textbooks replay
+Step 3, documentation/code:
+
+70% Qiskit/PennyLane/Cirq/Q# docs/code
+20% papers/textbooks replay
+10% math/equation replay
+Step 4, StackExchange:
+
+70% cleaned quantum Q&A
+20% scientific text replay
+10% code/math replay
+Why? Because of catastrophic forgetting.
+
+If Step 1 teaches scientific language, and Step 2 trains only on equations, the model may become better at equations but weaker at paper-style explanation. A small replay mix keeps earlier knowledge alive.
+
+Important distinction:
+
+Use previous saved model/adaptor:
+
+yes
+Use previous entire dataset again:
+
+no, only a small replay sample
+Use previous cleaned data files:
+
+yes, as replay data
+Use previous model outputs as training data:
+
+no, not unless carefully verified
+The clean pipeline should look like this:
+
+Base Qwen3-8B
+  -> Stage 1 CPT: papers + textbooks
+  -> save checkpoint_1
+
+checkpoint_1
+  -> Stage 2 CPT: math/equations + 15-30% paper/textbook replay
+  -> save checkpoint_2
+
+checkpoint_2
+  -> Stage 3 CPT: docs/code/QASM + replay mix
+  -> save checkpoint_3
+
+checkpoint_3
+  -> instruction tuning
+  -> save QuantumLM instruct model
+Blunt answer: your step-wise idea is correct, but each next step should continue from the previous model and include a small amount of old data. That is the sane way.

@@ -1,0 +1,174 @@
+================================================================
+WORKFLOW: Subprocess Isolation Extraction Architecture
+================================================================
+
+VERSION: 3.0
+DATE: 2026-06-17
+
+================================================================
+WHY THIS EXISTS
+================================================================
+
+Forensic memory investigation (surviving_objects_report.md) proved:
+
+  - torch.nn.Module instances leak at +673 per chunk
+  - CUDA tensors leak at +772 per chunk
+  - gc.collect() and del converter cannot reclaim them
+  - The leak is inside Docling's native C++ and PyTorch internals
+  - We cannot fix Docling's internals
+
+The ONLY guaranteed way to reclaim native C++ heap memory and
+leaked CUDA tensor references is to terminate the process.
+
+================================================================
+ARCHITECTURE
+================================================================
+
+                   Main Pipeline Process
+                          |
+                    Read PDF page count
+                          |
+               Split into page-range chunks
+                          |
+            +------+------+------+------+
+            |      |      |      |      |
+         Chunk1  Chunk2  Chunk3  ...  ChunkN
+            |      |      |      |      |
+         [subprocess.run] for each chunk
+            |      |      |      |      |
+    subprocess_chunk_worker.py (fresh Python process)
+            |      |      |      |      |
+     DocumentConverter.convert(page_range)
+            |      |      |      |      |
+     DoclingDocument.save_as_json(output)
+            |      |      |      |      |
+         sys.exit(0)  -- OS reclaims ALL memory
+            |      |      |      |      |
+            +------+------+------+------+
+                          |
+              Main process loads all JSON files
+                          |
+              DoclingDocument.load_from_json()
+                          |
+              merge_docling_documents()
+                          |
+              Continue to IR Builder -> Merge Engine -> Cleaning
+                          |
+                   Save final IR JSON
+
+================================================================
+FILES
+================================================================
+
+scripts/extraction/extractors/subprocess_chunk_worker.py
+    - Standalone script, invoked as a subprocess.
+    - Imports Docling ONLY inside the subprocess.
+    - Processes one page range.
+    - Saves DoclingDocument as JSON.
+    - Writes a .status file (success/failure + timing).
+    - Exits immediately.
+
+scripts/extraction/extractors/subprocess_docling_extractor.py
+    - Replaces ChunkedDoclingExtractor.
+    - Implements BaseExtractor interface.
+    - Spawns subprocess_chunk_worker.py for each chunk.
+    - Reads .status files to detect success/failure.
+    - Implements adaptive retry with backoff.
+    - Implements resume from checkpoint (.status files).
+    - Loads all successful chunk JSONs.
+    - Merges using existing chunk_merge.py.
+    - Returns ExtractionResult to the pipeline.
+
+scripts/extraction/extractors/chunk_merge.py
+    - UNCHANGED. Same merge logic.
+
+scripts/extraction/pipeline.py
+    - ONLY CHANGE: imports SubprocessDoclingExtractor
+      instead of ChunkedDoclingExtractor.
+
+config/extraction.yaml
+    - UNCHANGED. Same chunking configuration is reused.
+
+================================================================
+MEMORY GUARANTEE
+================================================================
+
+When subprocess_chunk_worker.py calls sys.exit(0):
+
+  - Python interpreter shuts down
+  - All torch.nn.Module instances are destroyed
+  - All CUDA contexts are released
+  - All native C++ allocations (docling-parse) are freed
+  - The OS reclaims the entire process address space
+
+The main pipeline process NEVER imports Docling.
+The main pipeline process NEVER loads PyTorch models.
+The main pipeline process only reads JSON files from disk.
+
+Therefore: memory leaks are physically impossible in the
+main process, regardless of how many documents are processed.
+
+================================================================
+ADAPTIVE RETRY
+================================================================
+
+If a chunk subprocess fails (exit code != 0 or timeout):
+
+  1. Try again with the next smaller chunk size from
+     adaptive_backoff: [5, 2, 1]
+  2. If all sizes fail, skip that page and continue.
+  3. Skipped pages are logged but do not abort the document.
+
+================================================================
+RESUME FROM CHECKPOINT
+================================================================
+
+Each chunk writes a .status file:
+    chunk_1_10.json.status
+
+If the pipeline is interrupted and restarted:
+
+  1. SubprocessDoclingExtractor checks for existing .status files.
+  2. If a chunk has success=true and output JSON exists, skip it.
+  3. Resume processing from the first incomplete chunk.
+
+This means a 644-document batch job can survive crashes,
+power failures, and OS updates without losing progress.
+
+================================================================
+HOW TO TEST
+================================================================
+
+Step 1: Run the pipeline normally.
+
+    python scripts/extraction/pipeline.py --document-id <id>
+
+Step 2: Check chunk outputs in:
+
+    quantum_corpus/processed/reports/<doc_id>_chunks/
+
+Step 3: Verify .status files show success=true.
+
+Step 4: Verify the final IR JSON is identical to expectations.
+
+Step 5: Monitor RAM during a long batch. It should remain flat
+        because the main process never loads Docling.
+
+================================================================
+FUTURE: PARALLEL EXECUTION
+================================================================
+
+The current implementation runs chunks sequentially via
+subprocess.run(). To enable parallel execution:
+
+  1. Replace subprocess.run() with subprocess.Popen().
+  2. Maintain a pool of N concurrent subprocesses.
+  3. Collect results as they complete.
+  4. Merge in page order after all complete.
+
+The architecture already supports this because:
+  - Each chunk writes to a unique output file.
+  - Chunks are independent (no shared state).
+  - Merge is performed after all chunks finish.
+
+================================================================

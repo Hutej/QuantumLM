@@ -1,0 +1,931 @@
+QuantumLM Project Context (FULL DETAILED CONTEXT)
+PROJECT NAME
+
+QuantumLM
+
+PRIMARY GOAL
+
+Build a highly specialized Quantum Computing Language Model by continued pretraining (CPT) and later instruction tuning of:
+
+Qwen3-8B
+
+using a carefully engineered scientific corpus focused on:
+
+quantum computing
+quantum physics
+quantum algorithms
+quantum hardware
+quantum error correction
+quantum machine learning
+quantum chemistry
+quantum networking
+quantum software engineering
+symbolic mathematics
+scientific reasoning
+
+This is NOT intended to be:
+
+a generic chatbot
+a general assistant
+a GPT competitor
+
+The model goal is:
+
+scientific specialization
+quantum reasoning
+scientific language adaptation
+mathematical understanding
+hardware-aware QC reasoning
+engineering-aware QC reasoning
+IMPORTANT STRATEGIC DECISION
+
+We decided:
+
+DO NOT directly instruction-tune first.
+
+Instead use the correct pipeline:
+
+Qwen3-8B
+    ↓
+continued pretraining (CPT)
+    ↓
+instruction tuning
+    ↓
+reasoning enhancement
+
+Reason:
+
+CPT teaches scientific language/statistics
+instruction tuning teaches conversational behavior
+skipping CPT causes shallow scientific understanding
+
+This is the correct domain adaptation strategy.
+
+CURRENT TRAINING STRATEGY
+
+Current focus:
+
+scientific continued pretraining (CPT)
+
+NOT:
+
+instruction tuning yet
+multimodal training
+RAG
+agents
+symbolic tools
+
+Those come later.
+
+CURRENT COMPUTE STATUS
+
+User has:
+
+local GTX 1650 GPU (4GB VRAM)
+Google Colab Pro subscription (~₹500)
+
+Decision:
+
+actual training will happen on Colab
+local machine mainly used for preprocessing
+PROJECT ROOT STRUCTURE
+QuantumLM/
+│
+├── quantum_corpus/
+│
+├── manifests/
+│
+└── scripts/
+QUANTUM_CORPUS STRUCTURE
+quantum_corpus/
+│
+├── papers/
+├── textbooks/
+├── documentation/
+├── github/
+├── stackexchange/
+│
+├── datasets/
+│   ├── benchmark_datasets/
+│   ├── circuit_datasets/
+│   ├── generated_quantum_data/
+│   ├── optimization_traces/
+│   ├── vqe_datasets/
+│   ├── mathematical_data/
+│   └── hardware_data/
+│
+└── processed/
+    ├── extracted_text/
+    ├── cleaned_text/
+    ├── chunks/
+    └── training_data/
+MANIFESTS STRUCTURE
+manifests/
+├── papers_manifest/
+├── textbooks_manifest/
+├── documentation_manifest/
+├── github_manifest/
+├── stackexchange_manifest/
+├── datasets_manifest/
+├── math_manifest/
+└── hardware_manifest/
+
+Purpose:
+
+metadata indexing
+preprocessing intelligence
+corpus inventories
+dataset tracking
+SCRIPTS STRUCTURE
+scripts/
+├── inventory/
+├── extraction/
+├── preprocessing/
+├── chunking/
+├── embeddings/
+└── training/
+DATASETS COLLECTED
+1. PAPERS
+
+~380 quantum/scientific papers collected.
+
+Categories:
+
+papers/raw/
+├── error_correction/
+├── hardware/
+├── quantum_algorithms/
+├── quantum_chemistry/
+├── quantum_compilers/
+├── quantum_information/
+├── quantum_ml/
+├── quantum_networking/
+└── surveys_and_reviews/
+
+Each paper folder contains:
+
+paper_folder/
+├── metadata.json
+└── paper.pdf
+
+Sources:
+
+OpenAlex
+arXiv
+publisher PDFs
+
+Important realization:
+
+not all papers are from arXiv
+some are from journals/publishers
+IMPORTANT PAPER TOPICS
+
+Collected papers include:
+
+Shor algorithm
+Grover algorithm
+QAOA
+VQE
+quantum error correction
+surface codes
+superconducting qubits
+photonic QC
+trapped ions
+neutral atoms
+quantum networking
+QML
+Hamiltonian simulation
+stabilizer codes
+fault tolerance
+2. TEXTBOOKS
+
+Collected major textbooks and lecture notes including:
+
+Quantum Computation and Quantum Information
+Quantum Computing for Computer Scientists
+Quantum Algorithms via Linear Algebra
+Preskill Physics 229 notes
+Preskill Physics 219 notes
+MIT OCW lecture notes
+Linear algebra textbooks
+
+Approx:
+
+44 files
+~167MB textbook corpus
+3. DOCUMENTATION
+
+Collected documentation/tutorial repos for:
+
+Qiskit
+tutorials
+circuits
+algorithms
+operators
+PennyLane
+demonstrations
+QML examples
+notebooks
+Cirq
+examples
+Shor
+Grover
+QAOA
+teleportation
+stabilizer codes
+Q#
+docs
+samples
+chemistry
+quantum SDK
+OpenQASM
+language specs
+examples
+syntax docs
+
+Purpose:
+
+teach APIs
+practical QC engineering
+SDK usage
+implementation workflows
+4. GITHUB REPOS
+
+Collected major QC repositories.
+
+Examples:
+
+Simulators
+Qulacs
+Tensor Networks
+quimb
+Quantum Chemistry
+OpenFermion
+Error Correction
+Stim
+Compilers
+tket
+Hardware Control
+qiskit-experiments
+
+Purpose:
+
+code understanding
+implementation patterns
+APIs
+simulation logic
+compiler workflows
+5. STACKEXCHANGE
+
+Downloaded:
+
+Physics StackExchange dump
+Mathematics StackExchange dump
+
+Large XML datasets.
+
+Purpose:
+
+reasoning
+troubleshooting
+conceptual explanations
+debugging behavior
+6. EXECUTION / SCIENTIFIC DATASETS
+
+Collected:
+
+QDataSet
+
+GitHub:
+QDataSet GitHub
+
+Purpose:
+
+generated quantum simulation data
+MNISQ Quantum Circuit Dataset
+
+GitHub:
+MNISQ Dataset GitHub
+
+Purpose:
+
+quantum circuit datasets
+execution traces
+VQE Generated Dataset
+
+GitHub:
+VQE Dataset GitHub
+
+Purpose:
+
+VQE optimization traces
+variational workflows
+MQT Bench
+
+Purpose:
+
+benchmark circuits
+compiler benchmarks
+7. MATHEMATICAL DATA
+
+Structure:
+
+mathematical_data/
+└── symbolic_math/
+    ├── sympy/
+    ├── wolfram/
+    └── equation_datasets/
+
+SymPy cloned:
+SymPy GitHub
+
+Equation dataset structure:
+
+equation_datasets/
+├── latex_equations/
+├── hamiltonians/
+├── operators/
+├── tensor_equations/
+├── unitaries/
+└── pauli_algebra/
+
+Purpose:
+
+symbolic reasoning
+operator algebra
+tensor systems
+Hamiltonians
+scientific math infrastructure
+8. HARDWARE DATA
+
+Structure:
+
+hardware_data/
+├── calibration_data/
+├── hardware_papers/
+├── ibm_backend_data/
+│   ├── backend_snapshots/
+│   ├── device_specs/
+│   └── hardware_metrics/
+├── noise_models/
+├── pulse_data/
+└── topology_maps/
+
+Purpose:
+
+hardware-aware QC reasoning
+device topology
+noise understanding
+calibration understanding
+hardware metrics
+CURRENT PHASE
+PHASE 2 — Corpus Engineering
+
+NOT data collection anymore.
+
+Current focus:
+
+preprocessing
+cleaning
+chunking
+CPT dataset preparation
+COMPLETED PIPELINE FOR PAPERS
+STEP 1 — MANIFEST GENERATION ✅
+
+Created:
+
+papers_manifest.json
+
+Contains:
+
+titles
+authors
+years
+DOI
+source
+pdf paths
+metadata paths
+
+Total papers indexed:
+
+380
+STEP 2 — PDF TEXT EXTRACTION ✅
+
+Used:
+PyMuPDF
+
+Generated:
+
+processed/extracted_text/
+
+Result:
+
+SUCCESS: 380
+FAILED: 0
+
+Important realization:
+
+extraction quality surprisingly good
+equations partially preserved
+ket notation survived
+operators survived
+
+Warnings from MuPDF were normal figure/color-space parsing warnings.
+
+STEP 3 — SCIENTIFIC CLEANING ✅
+
+Created:
+
+processed/cleaned_text/
+
+Cleaning removed:
+
+control chars
+whitespace issues
+repeated blank lines
+page-number-only lines
+
+Important:
+
+gentle cleaning only
+preserve equations/symbols
+STEP 4 — SCIENTIFIC CHUNKING ✅
+
+Created:
+
+scientific_chunks.json
+
+Stats:
+
+10,597 chunks
+~35.5MB JSON
+
+Chunking strategy:
+
+section-aware sliding windows
+overlap = 500 chars
+chunk size = 4000 chars
+
+Purpose:
+
+preserve derivation continuity
+preserve scientific context
+STEP 5 — DEDUPLICATION ✅
+
+Used conservative exact-hash deduplication.
+
+Result:
+
+no exact duplicates removed
+expected behavior
+STEP 6 — TRAIN/VAL SPLIT ✅
+
+Created:
+
+train.json
+val.json
+
+Stats:
+
+train = 10,068 chunks
+val = 529 chunks
+STEP 7 — CPT DATASET PREPARATION ✅
+
+Created:
+
+training_data/
+└── cpt_dataset/
+    ├── train_cpt.jsonl
+    └── val_cpt.jsonl
+
+Format:
+
+{"text": "..."}
+
+Purpose:
+
+continued pretraining (CPT)
+HuggingFace-compatible dataset
+IMPORTANT REALIZATIONS DISCOVERED
+1. Scientific PDFs are messy
+
+Need:
+
+text extraction
+cleaning
+later LaTeX enrichment
+2. PDF extraction alone is insufficient
+
+Future:
+
+selective LaTeX extraction
+symbolic equation extraction
+3. Different corpus modalities require different preprocessing
+
+Examples:
+
+papers ≠ code
+textbooks ≠ StackExchange
+execution traces ≠ prose
+4. Current priority is CPT
+
+NOT:
+
+instruction tuning
+RAG
+agents
+multimodal systems
+
+Those come later.
+
+5. Current corpus is already enough for QuantumLM v1
+
+No need for infinite data collection.
+
+Quality > quantity now.
+
+NEXT STEPS (CURRENT POSITION)
+CURRENT NEXT STEP
+
+Tokenizer analysis for Qwen.
+
+Need to analyze:
+
+token lengths
+equation tokenization
+Unicode handling
+chunk feasibility
+context efficiency
+AFTER TOKENIZER ANALYSIS
+
+Pipeline becomes:
+
+tokenizer analysis
+    ↓
+small CPT experiment
+    ↓
+evaluate outputs
+    ↓
+improve preprocessing
+    ↓
+add textbooks/docs/code
+    ↓
+larger CPT
+    ↓
+instruction tuning
+FUTURE MODALITY PROCESSING PLAN
+
+After papers:
+
+textbooks
+documentation
+GitHub code
+StackExchange
+execution datasets
+
+Each processed separately.
+
+WHAT WE ARE DOING RIGHT NOW
+CURRENT PHASE
+PHASE 1 — SCIENTIFIC LANGUAGE ADAPTATION
+
+Using:
+
+papers
+textbooks
+lecture notes
+
+through:
+
+Continued Pretraining (CPT)
+
+on:
+Qwen3-8B
+
+WHAT THIS CPT ACTUALLY DOES
+
+It teaches the model:
+
+1. Scientific terminology
+
+Examples:
+
+Hamiltonians
+stabilizer codes
+surface codes
+Trotterization
+variational algorithms
+Bloch sphere
+Josephson junctions
+2. Scientific writing patterns
+
+The model learns:
+
+how papers are structured
+how derivations are explained
+mathematical exposition style
+scientific discourse
+3. Quantum computing priors
+
+The model gradually becomes more familiar with:
+
+QC concepts
+algorithms
+notation
+hardware
+error correction
+quantum information
+4. Mathematical familiarity
+
+Even from imperfect extraction,
+the model still sees:
+
+equations
+operators
+ket notation
+matrices
+derivations
+
+VERY important.
+
+WHAT WE WILL ACHIEVE AFTER THIS CPT
+
+At the end of this stage:
+
+QuantumLM becomes scientifically literate
+
+Meaning:
+
+better quantum explanations
+better QC terminology
+more scientific fluency
+better notation familiarity
+reduced hallucinations in QC domain
+improved scientific reasoning priors
+IMPORTANT
+
+NOT:
+
+AGI
+
+NOT:
+
+perfect theorem prover
+
+NOT:
+
+multimodal scientific superintelligence
+
+Yet.
+
+This is:
+
+FOUNDATIONAL adaptation
+
+Huge distinction.
+
+WHAT HAPPENS AFTER CURRENT CPT?
+
+NOW the roadmap gets REALLY interesting.
+
+PHASE 2
+ENGINEERING ADAPTATION
+
+Using:
+
+GitHub repos
+documentation
+APIs
+SDK examples
+
+Folders:
+
+github/
+documentations/
+WHAT THIS TEACHES
+
+The model learns:
+
+Qiskit workflows
+PennyLane APIs
+Cirq coding patterns
+OpenFermion usage
+practical engineering
+experiment setup
+simulator usage
+RESULT
+
+After this:
+
+QuantumLM becomes implementation-capable
+
+Meaning:
+
+better QC code generation
+better debugging
+better SDK understanding
+better experiment workflows
+PHASE 3
+INTERACTIVE REASONING
+
+Using:
+
+stackexchange/
+WHAT THIS TEACHES
+
+The model learns:
+
+troubleshooting
+misconception correction
+conversational QA
+debugging style
+explanatory reasoning
+RESULT
+
+After this:
+
+QuantumLM becomes assistant-capable
+
+Meaning:
+
+better tutoring
+better explanations
+better debugging conversations
+better reasoning interaction
+PHASE 4
+BETTER MATHEMATICAL REPRESENTATION
+
+This is HUGE.
+
+Using:
+
+LaTeX sources
+symbolic parsers
+equation extraction
+theorem structures
+WHAT THIS TEACHES
+
+The model gains:
+
+cleaner mathematical understanding
+symbolic structure familiarity
+better equation continuity
+theorem reasoning priors
+RESULT
+
+After this:
+
+QuantumLM becomes mathematically stronger
+
+This is where:
+
+formal reasoning
+derivation quality
+symbolic continuity
+
+improve heavily.
+
+PHASE 5
+MULTIMODAL SCIENTIFIC UNDERSTANDING
+
+Using:
+
+diagrams
+quantum circuits
+hardware schematics
+plots
+tables
+figures
+WHAT THIS ENABLES
+
+The model can begin understanding:
+
+quantum circuit images
+Bloch sphere diagrams
+lattice structures
+architecture diagrams
+experimental plots
+RESULT
+
+After this:
+
+QuantumLM becomes multimodal scientific
+
+VERY advanced stage.
+
+PHASE 6
+STRUCTURED SCIENTIFIC REASONING
+
+Using:
+
+simulation traces
+optimization trajectories
+symbolic reasoning datasets
+theorem chains
+
+Folders:
+
+datasets/
+THIS IS VERY ADVANCED
+
+Now we move beyond:
+
+language modeling
+
+toward:
+
+scientific cognition systems
+
+Examples:
+
+theorem workflows
+optimization paths
+reasoning trajectories
+scientific memory
+FINAL LONG-TERM GOAL
+
+Eventually:
+
+QuantumLM becomes a research copilot
+
+NOT replacing you.
+
+But helping with:
+
+paper understanding
+derivations
+code generation
+simulations
+research synthesis
+debugging
+mathematical exploration
+IMPORTANT REALIZATION
+
+The current CPT stage is:
+
+the foundation of the brain
+
+Without this:
+everything later becomes shallow.
+
+That’s WHY:
+
+papers
+textbooks
+lecture notes
+
+came FIRST.
+
+WHY THIS STRATEGY IS CORRECT
+
+Because:
+
+scientific intelligence requires layered capability accumulation
+
+You cannot jump directly to:
+
+multimodal reasoning
+theorem proving
+scientific agents
+
+without:
+
+scientific language adaptation first
+
+That’s the key architectural insight.
+
+WHERE YOU ARE RIGHT NOW
+
+You are currently at:
+
+Phase 1 → Scientific Literacy Training
+
+And honestly?
+That alone already puts your project above:
+
+most toy AI projects
+most wrapper startups
+most “AI assistants”
+
+Because you are building:
+
+actual domain-specialized intelligence infrastructure.
+
+FINAL IMPORTANT STRATEGIC DIRECTION
+
+The project is NOT:
+
+generic AI
+chatbot-first
+RAG-first
+
+The project IS:
+
+scientific domain adaptation
+quantum specialization
+mathematical/scientific reasoning enhancement
+
+Core philosophy:
+
+Qwen already knows language.
+QuantumLM teaches quantum scientific specialization.

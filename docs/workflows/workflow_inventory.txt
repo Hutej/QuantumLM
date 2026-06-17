@@ -1,0 +1,70 @@
+======================================================================
+QuantumLM Workflow: Stage 1 - Inventory Generation
+======================================================================
+
+PURPOSE
+----------------------------------------------------------------------
+To construct a normalized, deterministically-identified inventory of all 
+research papers and textbooks in the QuantumLM corpus. This stage freezes 
+the document identities using UUIDv5 generation based on normalized titles 
+and relative paths. It acts as the future-proof Intermediate Representation 
+(IR) foundation for the upcoming Docling/GROBID extraction stages.
+
+It enforces strong validation, resolving mismatches between the file system
+and external JSON manifests using robust Unicode title normalization.
+
+SCRIPTS INVOLVED
+----------------------------------------------------------------------
+1. scripts/inventory/build_inventory.py
+
+REQUIRED INPUTS
+----------------------------------------------------------------------
+1. Raw PDFs located in:
+   - quantum_corpus/papers/raw/**/*.pdf
+   - quantum_corpus/textbooks/**/*.pdf
+2. Manifests (Optional but strongly recommended for cross-validation):
+   - manifests/papers_manifest/papers_manifest.json
+   - manifests/textbooks_manifest/textbooks_manifest.json
+3. Configuration File:
+   - config/inventory_config.yaml
+
+GENERATED OUTPUTS
+----------------------------------------------------------------------
+1. normalized_inventory.jsonl: The core typed inventory list.
+2. inventory_stats.json: Rich execution statistics, timing, and error counts.
+3. docs/workflows/inventory_schema.json: Canonical schema specification.
+
+FOLDER LOCATIONS
+----------------------------------------------------------------------
+- Configs: d:\QuantumLM\config\
+- Scripts: d:\QuantumLM\scripts\inventory\
+- Outputs: d:\QuantumLM\quantum_corpus\processed\inventory\
+- Docs:    d:\QuantumLM\docs\workflows\
+
+EXECUTION ORDER & EXAMPLE COMMANDS
+----------------------------------------------------------------------
+Step 1: Validate dependencies. Ensure `pyyaml` is installed.
+        > pip install pyyaml
+
+Step 2: Run a dry-run to perform all validation checks (duplicate titles, missing files) without writing output.
+        > python d:\QuantumLM\scripts\inventory\build_inventory.py --config d:\QuantumLM\config\inventory_config.yaml --base-dir d:\QuantumLM --dry-run
+
+Step 3: Execute the production run.
+        > python d:\QuantumLM\scripts\inventory\build_inventory.py --config d:\QuantumLM\config\inventory_config.yaml --base-dir d:\QuantumLM
+
+VALIDATION CHECKLIST
+----------------------------------------------------------------------
+[ ] Command completes without Python tracebacks.
+[ ] Output JSONL uses future-proof placeholderspython scripts/extraction/pipeline.py --dry-run (e.g. `parser_used`, `quality_score`).
+[ ] `document_id` is a valid UUIDv5.
+[ ] Check `inventory_stats.json` for high `warning_count`.
+[ ] No missing files reported in statistics unless expected.
+[ ] Duplicate titles handled correctly and logged.
+
+COMMON ERRORS & TROUBLESHOOTING
+----------------------------------------------------------------------
+- High warning count in stats:
+  Investigate the console logs for "Manifest entry missing PDF" or "Duplicate normalized title". It means the directory structure and manifests are out of sync. This will not fail the script, but requires awareness.
+
+- ModuleNotFoundError: No module named 'yaml'
+  Fix: Run `pip install pyyaml`

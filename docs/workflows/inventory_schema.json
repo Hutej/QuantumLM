@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline_phase": "Phase 1 - Scientific Corpus",
+  "fields": {
+    "document_id": {
+      "type": "string",
+      "purpose": "Deterministic UUIDv5 derived from source_type, normalized_title, and source_path.",
+      "stage_updated": "Inventory"
+    },
+    "source_type": {
+      "type": "string",
+      "purpose": "Categorizes document (e.g., papers, textbooks).",
+      "stage_updated": "Inventory"
+    },
+    "category": {
+      "type": "string",
+      "purpose": "Domain categorization (e.g. error_correction, hardware).",
+      "stage_updated": "Inventory"
+    },
+    "title": {
+      "type": "string",
+      "purpose": "Original extracted title from folder structure.",
+      "stage_updated": "Inventory"
+    },
+    "normalized_title": {
+      "type": "string",
+      "purpose": "Lowercase, punctuation-stripped, Unicode-normalized title for reliable matching.",
+      "stage_updated": "Inventory"
+    },
+    "source_path": {
+      "type": "string",
+      "purpose": "Relative path of the PDF from the project base directory.",
+      "stage_updated": "Inventory"
+    },
+    "absolute_path": {
+      "type": "string",
+      "purpose": "Full absolute path to the PDF on disk.",
+      "stage_updated": "Inventory"
+    },
+    "file_extension": {
+      "type": "string",
+      "purpose": "Extension of the raw document.",
+      "stage_updated": "Inventory"
+    },
+    "file_size_bytes": {
+      "type": "integer",
+      "purpose": "Physical size of the PDF.",
+      "stage_updated": "Inventory"
+    },
+    "created_at": {
+      "type": "float",
+      "purpose": "Creation timestamp of the file on disk.",
+      "stage_updated": "Inventory"
+    },
+    "modified_at": {
+      "type": "float",
+      "purpose": "Last modified timestamp of the file on disk.",
+      "stage_updated": "Inventory"
+    },
+    "manifest_metadata": {
+      "type": "object",
+      "purpose": "External metadata ingested from OpenAlex/arXiv JSON manifests.",
+      "stage_updated": "Inventory"
+    },
+    "schema_version": {
+      "type": "string",
+      "purpose": "Version of the inventory schema applied.",
+      "stage_updated": "Inventory"
+    },
+    "pipeline_version": {
+      "type": "string",
+      "purpose": "Version of the QuantumLM pipeline.",
+      "stage_updated": "Inventory"
+    },
+    "added_at": {
+      "type": "string",
+      "purpose": "ISO 8601 timestamp when this record was added.",
+      "stage_updated": "Inventory"
+    },
+    "processing_status": {
+      "type": "string",
+      "purpose": "Tracks state: pending_extraction, extraction_complete, failed, cleaned, chunks_ready.",
+      "stage_updated": "Updated across all downstream stages"
+    },
+    "parser_used": {
+      "type": "string/null",
+      "purpose": "Primary engine used (e.g. Docling, Nougat).",
+      "stage_updated": "Extraction"
+    },
+    "parser_version": {
+      "type": "string/null",
+      "purpose": "Version of the extraction tool used.",
+      "stage_updated": "Extraction"
+    },
+    "extraction_method": {
+      "type": "string/null",
+      "purpose": "Approach used (Native PDF, OCR).",
+      "stage_updated": "Extraction"
+    },
+    "requires_ocr": {
+      "type": "boolean",
+      "purpose": "Flag if Docling/Pdfplumber identifies scanned pages.",
+      "stage_updated": "Extraction"
+    },
+    "quality_score": {
+      "type": "float/null",
+      "purpose": "Calculated score representing extraction fidelity.",
+      "stage_updated": "Quality Assessment"
+    },
+    "noise_score": {
+      "type": "float/null",
+      "purpose": "Calculated score representing boilerplate/header/footer contamination.",
+      "stage_updated": "Noise Detection"
+    },
+    "math_density": {
+      "type": "float/null",
+      "purpose": "Ratio of mathematical symbols/blocks to total text.",
+      "stage_updated": "Equation Validation"
+    },
+    "equation_count": {
+      "type": "integer",
+      "purpose": "Number of successfully extracted equations.",
+      "stage_updated": "Extraction"
+    },
+    "table_count": {
+      "type": "integer",
+      "purpose": "Number of successfully extracted tables.",
+      "stage_updated": "Extraction"
+    },
+    "figure_count": {
+      "type": "integer",
+      "purpose": "Number of figures/captions extracted.",
+      "stage_updated": "Extraction"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+pipeline:
+  version: "3.0.0"
+  phase: "Stage 3 - Production Scientific Extraction (Validated & Resumable)"
+
+paths:
+  inventory_file: "quantum_corpus/processed/inventory/normalized_inventory.jsonl"
+  ir_output_dir: "quantum_corpus/processed/ir"
+  raw_cache_dir: "quantum_corpus/processed/raw_cache"
+  reports_dir: "quantum_corpus/processed/reports"
+  state_dir: "quantum_corpus/processed/state"
+  logs_dir: "logs/extraction"
+  models_dir: "models"
+  hf_home: "models/huggingface"
+  docling_home: "models/docling"
+  rapidocr_home: "models/rapidocr"
+
+docling:
+  # --- Extraction Quality Toggles ---
+  do_table_structure: true
+  do_formula_enrichment: true
+  do_ocr: false
+  do_code_enrichment: false
+  do_picture_classification: false
+  do_picture_description: false
+  do_chart_extraction: false
+
+  # --- GTX 1650 Memory-Safe Defaults ---
+  backend: "docling_parse"
+  images_scale: 1.0
+  queue_max_size: 1
+  layout_batch_size: 1
+  table_batch_size: 1
+  ocr_batch_size: 1
+  release_native_memory_every_n_pages: 1
+  document_timeout: 600
+
+  # --- Accelerator Options ---
+  accelerator:
+    device: "auto"
+    num_threads: 4
+
+  # --- Chunked Extraction Architecture ---
+  chunking:
+    initial_chunk_size: 5
+    adaptive_backoff: [3, 2, 1]
+    retry_failed_chunks: true
+    checkpoint_interval: 1
+    keep_debug_files: false
+
+# --- Validation Thresholds ---
+validation:
+  # Chunk-level validation
+  chunk:
+    require_all_pages: true          # Every requested page must appear in extraction
+
+  # Document-level structural validation
+  structural:
+    require_no_page_gaps: true       # No missing pages in final merge
+    require_no_duplicate_pages: true # No duplicate page keys
+    max_empty_page_ratio: 0.15       # Max fraction of pages with zero body items
+    require_body_coverage: true      # iterate_items must reach every page
+
+  # Semantic anomaly detection
+  semantic:
+    min_paragraphs: 3                # Minimum paragraph count
+    min_sections: 1                  # Minimum section count
+    warn_no_equations: true          # Warn if zero equations in scientific paper
+    warn_no_tables: true             # Warn if zero tables
+    warn_no_figures: false           # Some papers genuinely have no figures
+    warn_no_references: true         # Warn if zero reference items
+    min_body_items_per_page: 0.5     # Average minimum body items per page
+
+  # Recovery configuration
+  recovery:
+    max_retries_per_chunk: 5         # Maximum retry attempts per failing chunk
+    retry_strategies:                # Ordered list of retry strategies
+      - same_config                  # Retry with identical settings
+      - smaller_chunk                # Halve chunk size
+      - single_page                  # Process one page at a time
+      - cpu_mode                     # Force CPU (no GPU)
+      - alternative_backend          # Switch to pypdfium2
+    cpu_timeout_multiplier: 2.0      # Multiply timeout when running on CPU
+
+routing_thresholds:
+  nougat_equation_density: 0.15
+  paddleocr_text_density_max: 0.05
+
+extractors:
+  docling:
+    enabled: true
+  grobid:
+    enabled: true
+    api_url: "http://localhost:8070/api/processHeaderDocument"
+    max_retries: 3
+    retry_backoff: 2.0
+  pdfplumber:
+    enabled: false
+  nougat:
+    enabled: false
+  paddleocr:
+    enabled: false

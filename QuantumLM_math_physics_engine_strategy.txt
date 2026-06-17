@@ -1,0 +1,460 @@
+QuantumLM Math And Physics Engine Strategy
+
+Context
+You are switching the target model from Qwen2.5-7B to Qwen3-8B.
+
+Important Qwen3 facts to keep in mind:
+- Qwen3-8B-Base is an 8.2B parameter causal language model with 32,768 context length.
+- Qwen3 has stronger math, science, coding, and reasoning behavior than Qwen2.5.
+- Qwen3 supports thinking/non-thinking behavior in its chat/instruct form.
+- For continued pretraining, the cleanest choice is usually Qwen3-8B-Base, then later instruction-tune. If you use Qwen3-8B chat/instruct directly, keep training gentle because CPT can damage chat behavior.
+
+Direct Answer
+Yes, you should add a math/physics engine to QuantumLM.
+
+But do not build a giant engine first.
+That would be a trap.
+
+Build a small scientific verification engine first:
+- symbolic math
+- numeric math
+- units/constants
+- quantum circuit simulation/validation
+- Hamiltonian/operator checks
+- equation verification
+
+This engine should support QuantumLM. It should not replace CPT, instruction tuning, or clean data work.
+
+The Correct Mental Model
+The LLM should read, explain, plan, and decide what to compute.
+The engine should compute, verify, simplify, simulate, and check exact results.
+
+LLM:
+- understands the question
+- decides the method
+- explains the result
+- handles ambiguity
+- writes the final answer
+
+Engine:
+- solves equations
+- checks algebra
+- multiplies matrices
+- computes eigenvalues
+- validates dimensions/units
+- simulates small quantum circuits
+- validates OpenQASM
+- checks if a matrix is unitary
+- computes expectation values
+- verifies commutators
+
+What Burden The Engine Solves
+The engine removes a lot of burden from the model, but only in specific areas.
+
+It helps strongly with:
+- arithmetic
+- algebra
+- symbolic simplification
+- calculus
+- matrix operations
+- tensor products
+- eigenvalues/eigenvectors
+- commutators and anti-commutators
+- normalization of quantum states
+- expectation values
+- probability amplitudes
+- dimensional analysis
+- unit conversion
+- circuit validation
+- small circuit simulation
+- Hamiltonian checks
+- Pauli decomposition checks
+
+It does not solve:
+- understanding papers
+- choosing the right physical assumptions
+- explaining concepts clearly
+- knowing which formula applies in a vague problem
+- judging research novelty
+- proving hard theorems automatically
+- fixing bad training data
+- making the base model magically smarter
+
+Blunt truth:
+An engine can make QuantumLM much more correct.
+It will not make bad corpus cleaning safe.
+It will not save a messy training pipeline.
+It will not turn an 8B model into a research professor by itself.
+
+How Much Burden It Can Remove
+For deterministic computation tasks:
+- It can remove 60% to 90% of the model's computation burden.
+
+For total QuantumLM assistant behavior:
+- It may remove 20% to 40% of the total burden.
+
+Why lower for total behavior?
+Because many tasks are not just computation. They require reading, interpreting, explaining, planning, and knowing what the user actually means.
+
+Where It Improves Accuracy Most
+High improvement:
+- exact algebra
+- matrix math
+- probability calculations
+- quantum gate calculations
+- circuit output probabilities
+- unit conversion
+- equation checking
+- simple Hamiltonian expectation values
+
+Medium improvement:
+- physics homework-style derivations
+- VQE/QAOA explanation with numeric checks
+- quantum information calculations
+- error-correction examples when the formalism is simple
+
+Low improvement:
+- conceptual questions
+- paper summaries
+- open-ended research questions
+- historical/background questions
+- "explain like I am new" answers
+
+Accuracy Expectations
+Do not trust any fixed number before benchmarking.
+
+Reasonable expectation:
+- Conceptual quantum QA: maybe 0% to 10% better.
+- Math-heavy QA: maybe 20% to 60% better.
+- Circuit calculation/simulation tasks: maybe 30% to 80% better.
+- Exact equation/unit tasks: can become near-deterministic if parsing is correct.
+
+The real number depends on:
+- whether the model calls the right tool
+- whether the input is parsed correctly
+- whether the engine supports that problem type
+- whether the final answer uses the tool output correctly
+- whether your evaluation set is honest
+
+Correctness Improvement
+The engine improves correctness more than it improves intelligence.
+
+Example:
+Without engine:
+The model may know that H creates superposition, but it may make a sign or normalization mistake.
+
+With engine:
+The model can ask the engine to compute:
+H|0> = (|0> + |1>)/sqrt(2)
+then explain it correctly.
+
+This is exactly the kind of burden you want to move out of the LLM.
+
+Speed Impact
+There are two different meanings of speed.
+
+Raw response speed:
+- Tool use can make a single response slower because the model must call the engine and wait for the result.
+
+Time-to-correct-answer:
+- Tool use can be faster because the model avoids long thinking and avoids wrong attempts.
+
+For Qwen3 specifically:
+- Thinking mode can burn many output tokens.
+- A math/physics engine can reduce the need for long internal reasoning on computable tasks.
+- For easy conceptual questions, do not call the engine.
+- For exact calculation, call the engine.
+
+Token Savings
+Token savings are real, but not universal.
+
+Expected token savings by task:
+- Simple conceptual answer: 0% saved. Do not use engine.
+- Algebra/equation check: 30% to 70% fewer reasoning/output tokens.
+- Circuit probability calculation: 50% to 90% fewer reasoning/output tokens.
+- Unit/dimensional analysis: 30% to 80% fewer reasoning/output tokens.
+- Large paper explanation: almost no token saving from engine; extraction/RAG helps more.
+- Training data preparation: no automatic token saving unless the engine is used to summarize/structure large raw data.
+
+Important:
+An engine does not reduce the number of tokens needed for CPT by itself.
+It saves tokens during inference and can help create cleaner, smaller training examples.
+
+How It Improves QuantumLM Specifically
+QuantumLM has papers, textbooks, lecture notes, documentation, GitHub repos, StackExchange, QASM, VQE data, and symbolic math material.
+
+The engine can help in three places:
+
+1. Data cleaning and dataset generation
+- verify equations
+- normalize LaTeX
+- detect broken math extraction
+- summarize tables
+- validate QASM files
+- extract circuit metadata
+- create verified examples for instruction tuning
+
+2. Evaluation
+- create automatic checks for answers
+- compare predicted equations to symbolic ground truth
+- run circuit outputs and compare probabilities
+- check units and dimensions
+
+3. Inference/tool use
+- user asks a math/physics/quantum problem
+- QuantumLM decides a tool is needed
+- engine computes/verifies
+- QuantumLM explains the result
+
+What To Build First
+Build this in stages.
+
+Stage 1: Math Verifier
+Use:
+- SymPy for symbolic math
+- NumPy for arrays
+- SciPy for numeric math
+- mpmath for high precision arithmetic
+
+Functions:
+- simplify(expr)
+- expand(expr)
+- factor(expr)
+- solve(equation, variable)
+- differentiate(expr, variable)
+- integrate(expr, variable)
+- matrix_multiply(A, B)
+- eigenvalues(matrix)
+- is_unitary(matrix)
+- tensor_product(A, B)
+- commutator(A, B)
+- normalize_state(vector)
+- expectation_value(state, operator)
+- compare_equations(lhs, rhs)
+
+Stage 2: Units And Physics Constants
+Use:
+- pint for units
+- scipy.constants for constants
+
+Functions:
+- convert_units(value, from_unit, to_unit)
+- dimensional_check(equation)
+- get_constant(name)
+- validate_physical_units(formula)
+
+Do not overbuild this into all of physics.
+Start with units/constants because they catch many mistakes.
+
+Stage 3: Quantum Circuit Engine
+Use existing libraries.
+Do not write a full simulator from scratch.
+
+Possible libraries:
+- Qiskit for circuits and simulation workflows
+- Cirq for circuit representation and simulation
+- PennyLane for hybrid/QML circuits
+- Stim for fast stabilizer/error-correction circuits
+- OpenFermion for quantum chemistry/Hamiltonians
+
+Functions:
+- validate_qasm(qasm_text)
+- qasm_to_circuit(qasm_text)
+- circuit_summary(circuit)
+- simulate_statevector(circuit)
+- measurement_probabilities(circuit)
+- check_gate_sequence(circuit)
+- circuit_depth(circuit)
+- gate_counts(circuit)
+- is_clifford_circuit(circuit)
+
+Important limit:
+Statevector simulation scales exponentially.
+Do not expect exact simulation of large circuits.
+Use small circuits for exact simulation, Stim for Clifford/stabilizer circuits, and summaries for large circuits.
+
+Stage 4: Hamiltonian And Operator Engine
+Use:
+- SymPy
+- NumPy/SciPy
+- OpenFermion
+
+Functions:
+- parse_pauli_string()
+- pauli_commutator()
+- hamiltonian_matrix()
+- expectation_value()
+- ground_state_energy_small()
+- jordan_wigner_transform()
+- bravyi_kitaev_transform()
+- check_hermitian()
+
+This is very useful for VQE, quantum chemistry, and operator algebra.
+
+Stage 5: Engine Tool API
+Make the engine callable through strict JSON.
+
+Example request:
+{
+  "tool": "math.expectation_value",
+  "input": {
+    "state": ["1/sqrt(2)", "1/sqrt(2)"],
+    "operator": [[1, 0], [0, -1]]
+  }
+}
+
+Example response:
+{
+  "ok": true,
+  "result": "0",
+  "exact": true,
+  "notes": "Expectation value of Z for |+> is 0."
+}
+
+Rules:
+- JSON in, JSON out.
+- Always return exact/approx flag.
+- Always return assumptions.
+- Always return error messages instead of silent failure.
+- Never let the model invent tool results.
+
+Stage 6: Teach QuantumLM To Use The Engine
+This comes after basic CPT.
+
+Create instruction examples like:
+- user question
+- model decides to call tool
+- tool call
+- tool result
+- final explanation
+
+Example:
+User: Is the matrix [[0, 1], [1, 0]] unitary?
+Tool call: math.is_unitary(...)
+Tool result: true
+Final answer: Yes. It is the Pauli-X gate, and X^\dagger X = I.
+
+This is not CPT data.
+This is instruction/tool-use tuning data.
+
+Recommended Architecture
+QuantumLM system should eventually look like:
+
+User
+  -> QuantumLM
+  -> Router
+      -> no tool for conceptual/explanatory answers
+      -> math engine for exact math
+      -> circuit engine for circuits/QASM
+      -> physics engine for units/constants
+      -> retrieval later for papers/docs
+  -> Tool result
+  -> QuantumLM final explanation
+
+The router can start simple:
+- If prompt contains "calculate", "solve", "simplify", "verify", "unit", "matrix", "eigenvalue", "expectation", "QASM", "simulate", use engine.
+- Otherwise answer directly.
+
+Later, the model can learn tool selection through instruction tuning.
+
+What Not To Do
+Do not build a full physics engine from scratch.
+That is too large.
+
+Do not try to encode every formula in physics manually at the start.
+You will waste time.
+
+Do not use the engine as an excuse to delay corpus cleaning.
+Right now your highest-value work is still clean staged data.
+
+Do not train raw engine outputs without explanation.
+The model needs context, not just equations.
+
+Do not trust engine results blindly when parsing from natural language.
+Wrong parsing creates wrong answers with high confidence.
+
+Do not put huge binary datasets into CPT because "the engine can read them."
+Use metadata summaries and verified text examples.
+
+Best Path For Your Project
+Your current correct path:
+1. Switch plan from Qwen2.5-7B to Qwen3-8B.
+2. Prefer Qwen3-8B-Base for CPT if possible.
+3. Keep staged training.
+4. Build the first math verifier in parallel, not before everything else.
+5. Use the engine first for evaluation and dataset quality.
+6. Add tool-use instruction tuning later.
+
+Recommended Next 30 Days
+Week 1:
+- Update all planning files from Qwen2.5-7B to Qwen3-8B.
+- Normalize manifests.
+- Build small evaluation set.
+- Start paper/textbook extraction.
+
+Week 2:
+- Build math verifier with SymPy/NumPy.
+- Add equation checking and matrix operations.
+- Use it to verify 50-100 manually selected examples.
+
+Week 3:
+- Add QASM validator and small circuit simulator.
+- Extract a small clean circuit dataset from QASM files.
+- Create examples with natural language + QASM + result.
+
+Week 4:
+- Build first Qwen3-8B CPT dataset sample.
+- Run small LoRA/QLoRA CPT experiment.
+- Evaluate baseline Qwen3 vs QuantumLM-CPT vs QuantumLM-CPT+engine.
+
+Evaluation Plan
+Make a fixed benchmark before training.
+
+Minimum benchmark:
+- 50 conceptual quantum questions
+- 50 equation/math questions
+- 50 matrix/operator questions
+- 50 quantum circuit/QASM questions
+- 50 physics units/constants questions
+- 50 code/API questions
+
+Compare:
+- Qwen3-8B without engine
+- Qwen3-8B with engine
+- QuantumLM CPT without engine
+- QuantumLM CPT with engine
+
+Measure:
+- exact accuracy
+- symbolic equivalence
+- unit correctness
+- circuit probability correctness
+- hallucination rate
+- average output tokens
+- tool-call latency
+- total answer time
+
+This is the only honest way to know improvement.
+
+Final Blunt Recommendation
+Yes, add a math and physics engine.
+But call it a scientific verification engine.
+
+Build it small first.
+Use existing libraries.
+Do not hand-build everything.
+Do not pause corpus cleaning for it.
+
+The engine will give the biggest gains in correctness, not in raw knowledge.
+It can save many tokens on calculation-heavy tasks.
+It can make circuit/math answers much more reliable.
+It will not replace staged CPT.
+It will not fix bad data.
+
+For QuantumLM, the winning formula is:
+
+clean staged CPT
++ strong evaluation
++ small scientific verification engine
++ later tool-use instruction tuning
+= a much more serious quantum assistant.

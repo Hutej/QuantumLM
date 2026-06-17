@@ -1,0 +1,32 @@
+QuantumLM Offline Model Setup Workflow
+======================================
+
+1. First-Time Setup
+-------------------
+To ensure extraction happens entirely offline without mid-process downloads,
+you must run the offline model downloader script before processing the corpus.
+
+Command:
+  python scripts/setup/download_models.py
+
+This script downloads all required Docling and HuggingFace models into:
+  QuantumLM/models/
+
+It guarantees that no data is written to C:\Users\<user>\.cache or HuggingFace defaults.
+
+2. Updating Models
+------------------
+If Docling is updated, or you modify `extraction.yaml` to require new models (e.g. PaddleOCR),
+run the setup script again. It will skip existing files and only download what is missing.
+
+3. Offline Usage
+----------------
+Once the models are populated in `models/`, the extraction pipeline (pipeline.py)
+will automatically configure docling_extractor.py to read strictly from `models/`.
+If you disable your internet connection, the extraction will continue uninterrupted.
+
+4. Deleting Cache Safely
+------------------------
+If you need to reclaim disk space or force a clean redownload:
+  Delete the entire `QuantumLM/models` directory.
+Do NOT delete system caches manually, as QuantumLM does not use them.

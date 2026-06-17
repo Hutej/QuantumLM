@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline_phase": "Stage 2A - Scientific Extraction",
+  "models": {
+    "IntermediateRepresentation": {
+      "document_id": "string",
+      "source_path": "string",
+      "metadata": "object (from GROBID)",
+      "parser_metadata": "object (e.g. Docling versions/confidence)",
+      "pages": "array of IRPage",
+      "sections": "array of IRSection",
+      "paragraphs": "array of IRParagraph",
+      "equations": "array of IREquation",
+      "tables": "array of IRTable",
+      "figures": "array of IRFigure",
+      "quality_metrics": "object (from QualityValidator)"
+    },
+    "IRParagraph": {
+      "id": "string",
+      "section_id": "string/null",
+      "text": "string (RAW extracted text, uncleaned)",
+      "page_number": "integer",
+      "bbox": "array of floats/null"
+    },
+    "IREquation": {
+      "id": "string",
+      "latex": "string",
+      "page_number": "integer",
+      "confidence": "float",
+      "context_before": "string/null",
+      "context_after": "string/null"
+    }
+  }
+}
