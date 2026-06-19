@@ -136,12 +136,11 @@ class ExtractionPipeline:
 
         return queue
 
-    def _cache_docling_output(self, docling_result, document_id: str, cache_dir: Path):
+    def _cache_docling_output(self, docling_result, document_id: str, docling_cache: Path):
         """Cache native DoclingDocument via save_as_json() for future reuse."""
         if not docling_result or not docling_result.success or not docling_result.data:
             return
         try:
-            docling_cache = cache_dir / "raw_docling"
             docling_cache.mkdir(parents=True, exist_ok=True)
             native_doc = docling_result.data
             if hasattr(native_doc, 'save_as_json'):
@@ -150,12 +149,11 @@ class ExtractionPipeline:
         except Exception as e:
             self.logger.warning(f"Failed to cache Docling output: {e}")
 
-    def _cache_grobid_output(self, grobid_result, document_id: str, cache_dir: Path):
+    def _cache_grobid_output(self, grobid_result, document_id: str, grobid_cache: Path):
         """Cache raw GROBID TEI XML for future reuse."""
         if not grobid_result or not grobid_result.success or not grobid_result.data:
             return
         try:
-            grobid_cache = cache_dir / "raw_grobid"
             grobid_cache.mkdir(parents=True, exist_ok=True)
             raw_xml = grobid_result.data.get("_raw_xml")
             if raw_xml:
@@ -172,11 +170,13 @@ class ExtractionPipeline:
 
         inventory = self._load_inventory()
         out_dir = self.base_dir / self.config['paths']['ir_output_dir']
-        cache_dir = self.base_dir / self.config['paths']['raw_cache_dir']
+        docling_cache_dir = self.base_dir / self.config['paths']['docling_cache_dir']
+        grobid_cache_dir = self.base_dir / self.config['paths']['grobid_cache_dir']
 
         if not self.args.dry_run:
             out_dir.mkdir(parents=True, exist_ok=True)
-            cache_dir.mkdir(parents=True, exist_ok=True)
+            docling_cache_dir.mkdir(parents=True, exist_ok=True)
+            grobid_cache_dir.mkdir(parents=True, exist_ok=True)
 
         process_queue = self._build_process_queue(inventory)
         total = len(process_queue)
@@ -266,8 +266,8 @@ class ExtractionPipeline:
                 json.dump(asdict(ir), f, indent=2, ensure_ascii=False)
 
             # Cache raw parser outputs
-            self._cache_docling_output(results.get("docling"), doc_id, cache_dir)
-            self._cache_grobid_output(results.get("grobid"), doc_id, cache_dir)
+            self._cache_docling_output(results.get("docling"), doc_id, docling_cache_dir)
+            self._cache_grobid_output(results.get("grobid"), doc_id, grobid_cache_dir)
 
             # Determine final status from subprocess metadata
             subprocess_meta = docling_result.metadata if docling_result else {}

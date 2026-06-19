@@ -13,3 +13,4 @@ quantum_corpus/
 models/
 manifests/
 logs/
+output/
