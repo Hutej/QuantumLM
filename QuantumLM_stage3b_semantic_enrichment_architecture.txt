@@ -1,0 +1,108 @@
+===========================================================
+STAGE 3B SEMANTIC ENRICHMENT: ARCHITECTURE & SPECIFICATION
+===========================================================
+
+1. PURPOSE OF STAGE 3B
+----------------------
+Stage 3A successfully answered the structural question: "What objects exist inside the document?" (Equations, Tables, Sections, Images, References).
+Stage 3B answers the scientific question: "What scientific meaning can be recovered from those objects?"
+
+The Stage 3B Semantic Enrichment Pipeline is designed to gradually transform raw extracted text and structural metadata into deep, queryable scientific intelligence. It performs normalization, definition extraction, entity resolution, and context understanding. 
+
+Crucially, Stage 3B remains non-destructive. It appends new namespaces to the Enriched IR registry. The original parsed nodes and Stage 3A structural boundaries remain strictly immutable.
+
+2. DESIGN OBJECTIVES
+--------------------
+* Recover Missing Information: Infer or reconstruct incomplete data (e.g., missing LaTeX).
+* Normalize Scientific Entities: Resolve aliases and abbreviations to their canonical forms (e.g., QFT -> Quantum Fourier Transform).
+* Link Related Information: Establish co-reference across paragraphs to avoid duplicate semantic entities.
+* Enrich Context: Understand *why* an object exists (e.g., classifying a citation as a "Method Comparison").
+* Provide High-Value Signals for Training: Produce metadata that allows downstream Knowledge Unit Builders to generate pristine training pairs.
+
+3. PROPOSED ENRICHMENT MODULES
+------------------------------
+
+MODULE 1: ConceptNormalizationEnricher
+* Why it exists: Scientific papers use heavy abbreviations. Training models on unnormalized text leads to fragmented knowledge representations.
+* Responsibilities: Canonicalizes aliases ("VQE", "Variational Eigensolver") into exact standard names ("Variational Quantum Eigensolver"). 
+* Inputs: `concept_enricher` registry (Stage 3A).
+* Outputs: `concept_normalization` registry namespace.
+* Downstream Benefit: Allows the Knowledge Graph and Dataset Builder to aggregate ALL facts about VQE, regardless of how it was typed in the paper.
+
+MODULE 2: DefinitionExtractionEnricher
+* Why it exists: Explicit definitions ("Let X be a Hilbert space", "We define the state as...") are the highest-value training tokens for the LLM.
+* Responsibilities: Uses linguistic patterns to identify formal scientific definitions and pairs them with their normalized concepts.
+* Inputs: Canonical IR text nodes, `concept_normalization` registry.
+* Outputs: `definition_extraction` registry mapping concept IDs to definition text blocks.
+* Downstream Benefit: Directly feeds the generation of textbook-style QA pairs for instruction tuning.
+
+MODULE 3: CitationContextEnricher
+* Why it exists: A citation is structurally useless without knowing its semantic purpose.
+* Responsibilities: Analyzes the text immediately surrounding a reference to classify it (Background, Method, Comparison, Result, Extension, Criticism).
+* Inputs: `reference_enricher` registry (Stage 3A), IR text nodes.
+* Outputs: `citation_context` registry appending a `classification` and `confidence` score to references.
+* Downstream Benefit: Allows RAG systems to filter out irrelevant citations and focus only on "Methodological Extensions."
+
+MODULE 4: FormulaRecoveryEnricher
+* Why it exists: OCR frequently damages math. Stage 3A extracts whatever text is present, which is often flawed.
+* Responsibilities: Identifies mathematically dense text blocks that lack clear LaTeX. Emits structural hints and bounding box references intended for an external parsing API (to be run asynchronously). 
+* Inputs: `equation_enricher` registry, IR image/bbox data.
+* Outputs: `formula_recovery` registry noting `is_malformed`, `needs_vision_api`, and heuristic LaTeX corrections.
+* Downstream Benefit: The Math Engine relies entirely on clean LaTeX. This module quarantines bad math to prevent poisoning the engine.
+
+MODULE 5: FigureUnderstandingEnricher
+* Why it exists: Not all images are equal. A scatter plot is different from a quantum circuit diagram.
+* Responsibilities: Analyzes image captions and text references to classify the image type (Circuit Diagram, Bloch Sphere, Chart, System Architecture).
+* Inputs: `caption_enricher` and `image_enricher` registries.
+* Outputs: `figure_semantics` registry adding `figure_type` and `extracted_axes_labels` (from caption).
+* Downstream Benefit: Prepares the corpus for future multimodal (VLM) training by categorizing visual assets.
+
+MODULE 6: TableSemanticEnricher
+* Why it exists: Raw grid dimensions (rows/cols) don't explain the table's purpose.
+* Responsibilities: Infers column headers, identifies matrix representations vs. experimental data, and extracts column units (e.g., "MHz", "ns").
+* Inputs: `table_enricher` registry, IR text nodes.
+* Outputs: `table_semantics` registry containing `table_type`, `headers`, and `units`.
+* Downstream Benefit: Helps the Physics Engine perform dimensional analysis on reported experimental results.
+
+MODULE 7: EntityLinkingEnricher
+* Why it exists: A paper discussing "the algorithm" in Section 4 might be referring to Shor's algorithm defined in Section 2.
+* Responsibilities: Resolves co-references and links disparate mentions of a scientific object to a single UUID per document.
+* Inputs: `concept_normalization` and `section_enricher` registries.
+* Outputs: `entity_links` registry containing document-wide concept graphs.
+* Downstream Benefit: The ultimate precursor to the Knowledge Graph Builder.
+
+4. DEPENDENCY GRAPH & EXECUTION ORDER
+-------------------------------------
+Because Stage 3 is topological, 3B modules must execute strictly after 3A, and some 3B modules depend on each other.
+
+1. ConceptNormalizationEnricher (Depends on 3A Concepts)
+2. EntityLinkingEnricher (Depends on ConceptNormalization)
+3. DefinitionExtractionEnricher (Depends on ConceptNormalization)
+4. FormulaRecoveryEnricher (Depends on 3A Equations)
+5. CitationContextEnricher (Depends on 3A References)
+6. FigureUnderstandingEnricher (Depends on 3A Images/Captions)
+7. TableSemanticEnricher (Depends on 3A Tables)
+
+5. CORE INFRASTRUCTURE
+----------------------
+* Caching Strategy: The Stage 3 caching layer handles 3B natively. Because each module is a distinct DAG node, modifying the `DefinitionExtractionEnricher` will only invalidate the cache for that specific module, preventing expensive re-runs of the entire corpus.
+* Validation Strategy: The Stage 3 Validator must be updated to ensure 3B registries link properly back to 3A registries (e.g., every normalized concept ID must exist in the 3A concept registry).
+* Confidence Propagation: All semantic enrichers must emit a `confidence` float [0.0 - 1.0]. Downstream systems (like the Training Pipeline) will enforce strict confidence thresholds (e.g., >0.90) to ensure high-quality data.
+* Failure Handling: Semantic extraction relies on heuristic NLP. Failures are expected. If an enricher cannot classify a citation, it must silently drop the classification, leaving the registry sparse. Sparse registries are acceptable; corrupted registries are not.
+* Scalability & Extensibility: Modules are stateless and parallelizable at the document level. Adding a new 3B enricher requires merely registering its dependencies and execution method.
+
+6. OUT OF SCOPE
+---------------
+Stage 3B explicitly does NOT cover:
+* Knowledge Units: Converting these registries into final LLM training JSONL is Stage 4.
+* Knowledge Graph: Building a global neo4j/graph-DB across multiple documents is Stage 5.
+* Math/Physics Engine Validation: Evaluating the mathematical truth of the equations.
+* Vision-Language Models: The actual pixel-level processing of images (Stage 3B only analyzes the text/captions surrounding the image).
+
+7. STAGE COMPLETION CRITERIA
+----------------------------
+Stage 3B is considered officially complete and frozen when:
+1. All 7 proposed semantic enrichers are implemented and registered in the DAG.
+2. The Stage 3 execution pipeline runs over the entire corpus without crashing.
+3. The Stage 3 Validator is updated to verify 3B schemas and reports 0 CRITICAL/ERROR findings.
+4. The manual Inspection Report yields a >85% qualitative accuracy rating on Concept Normalization and Citation Contexts.

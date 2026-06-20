@@ -79,30 +79,18 @@ def main():
         model_start = time.time()
         logger.info("Loading Docling models...")
 
-        from docling.document_converter import DocumentConverter, PdfFormatOption
-        from docling.datamodel.pipeline_options import PdfPipelineOptions
-        from docling.datamodel.base_models import InputFormat
         from scripts.extraction.extractors.chunk_merge import merge_docling_documents
+        from scripts.extraction.extractors.docling_factory import get_docling_converter
 
-        pipeline_opts = PdfPipelineOptions()
-        pipeline_opts.do_ocr = do_ocr
-        pipeline_opts.do_table_structure = do_table
-        pipeline_opts.images_scale = args.images_scale
-
-        format_opts = {InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_opts)}
-
-        if args.backend == "pypdfium2":
-            try:
-                from docling.backend.pypdfium2_backend import PyPdfiumDocumentBackend
-                format_opts[InputFormat.PDF] = PdfFormatOption(
-                    pipeline_options=pipeline_opts,
-                    backend=PyPdfiumDocumentBackend,
-                )
-                logger.info("Using pypdfium2 backend")
-            except ImportError:
-                logger.warning("pypdfium2 backend unavailable, using default")
-
-        converter = DocumentConverter(format_options=format_opts)
+        do_ocr_bool = args.do_ocr.lower() == "true"
+        converter, use_ocr = get_docling_converter(
+            pdf_path=str(args.pdf),
+            base_do_ocr=do_ocr_bool,
+            do_table_structure=do_table,
+            images_scale=args.images_scale,
+            backend=args.backend
+        )
+        status["ocr_used"] = use_ocr
         status["models_load_time"] = round(time.time() - model_start, 2)
         logger.info(f"Models loaded in {status['models_load_time']}s")
 
@@ -132,7 +120,7 @@ def main():
                 }
 
                 try:
-                    logger.info(f"Processing pages {chunk_id} (size={size})")
+                    chunk_start = time.time()
                     result = converter.convert(
                         str(args.pdf),
                         page_range=(current_page, end_page),
@@ -235,4 +223,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

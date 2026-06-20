@@ -99,29 +99,16 @@ class Pipeline2Worker:
             images_scale = docling_cfg.get("images_scale", 1.0)
             backend = docling_cfg.get("backend", "docling_parse")
 
-            from docling.document_converter import DocumentConverter, PdfFormatOption
-            from docling.datamodel.pipeline_options import PdfPipelineOptions
-            from docling.datamodel.base_models import InputFormat
+            from scripts.extraction.extractors.docling_factory import get_docling_converter
 
-            pipeline_opts = PdfPipelineOptions()
-            pipeline_opts.do_ocr = do_ocr
-            pipeline_opts.do_table_structure = do_table_structure
-            pipeline_opts.images_scale = images_scale
-
-            format_opts = {InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_opts)}
-            if backend == "pypdfium2":
-                try:
-                    from docling.backend.pypdfium2_backend import PyPdfiumDocumentBackend
-                    format_opts[InputFormat.PDF] = PdfFormatOption(
-                        pipeline_options=pipeline_opts,
-                        backend=PyPdfiumDocumentBackend,
-                    )
-                    logger.info("  Worker: Using pypdfium2 backend")
-                except ImportError:
-                    logger.warning("  Worker: pypdfium2 backend unavailable, using default")
-
-            converter = DocumentConverter(format_options=format_opts)
-            logger.info("  Worker: DocumentConverter initialised")
+            converter, use_ocr = get_docling_converter(
+                pdf_path=pdf_path,
+                base_do_ocr=do_ocr,
+                do_table_structure=do_table_structure,
+                images_scale=images_scale,
+                backend=backend
+            )
+            logger.info(f"  Worker: DocumentConverter initialised (ocr={use_ocr})")
 
             merged_doc = None
             for start_p, end_p in windows:

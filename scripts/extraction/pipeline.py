@@ -227,7 +227,9 @@ class ExtractionPipeline:
             for ext_name in route:
                 extractor = self.extractors.get(ext_name)
                 if extractor:
+                    ext_start = time.time()
                     results[ext_name] = extractor.extract(pdf_path, context=record)
+                    ext_duration = time.time() - ext_start
 
             # Merge into IR
             ir = self.merge_engine.merge(doc_id, record["source_path"], results)

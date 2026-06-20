@@ -1,0 +1,324 @@
+# QuantumLM Project Master Context (Stage 2 → Stage 3 Handoff)
+
+## Project Overview
+
+This chat is a continuation of a long-term research project called **QuantumLM**.
+
+QuantumLM is **not** intended to be another generic Large Language Model. The objective is to build a research-grade scientific AI system specialized for Quantum Computing, Physics, Mathematics and related scientific literature.
+
+The philosophy of the project is:
+
+```
+Raw Scientific PDFs
+        ↓
+Extraction
+        ↓
+Intermediate Representation (IR)
+        ↓
+Corpus Enrichment
+        ↓
+Knowledge Representation
+        ↓
+Training Dataset Generation
+        ↓
+Tokenizer
+        ↓
+Model Training
+        ↓
+QuantumLM
+```
+
+The extraction stage is considered complete and frozen unless a critical correctness bug is discovered.
+
+---
+
+# Current Mission
+
+We are beginning **Stage 3: Corpus Enrichment**.
+
+Extraction is no longer the focus.
+
+Everything from this point forward should consume the existing IR rather than modifying how extraction works.
+
+Whenever making architectural decisions, always prioritize long-term maintainability over short-term convenience.
+
+---
+
+# Current Project State
+
+Completed:
+
+✓ Corpus Inventory
+
+✓ Production Extraction Pipeline
+
+✓ IBM Docling Integration
+
+✓ OCR Support
+
+✓ GROBID Metadata Integration
+
+✓ Verification Pipeline
+
+✓ Repair Pipeline
+
+✓ IR Generation
+
+✓ Corpus Validation
+
+✓ Missing Page Recovery
+
+✓ OCR for scanned textbooks
+
+✓ Structural Validation
+
+✓ Repair Queue
+
+The extraction pipeline has reached production quality.
+
+No further extraction improvements should be attempted unless a genuine correctness issue is discovered.
+
+---
+
+# Current Architecture
+
+Current pipeline:
+
+```
+PDF
+   ↓
+Docling
+   ↓
+Raw Cache
+   ↓
+Merge Engine
+   ↓
+Intermediate Representation (IR)
+   ↓
+Verification
+   ↓
+Repair Pipeline
+```
+
+Current verification:
+
+verify_corpus.py
+
+Current repair:
+
+pipeline2.py
+
+Current extraction:
+
+pipeline.py
+
+---
+
+# Intermediate Representation (IR)
+
+The current IR is considered the canonical document representation.
+
+It preserves:
+
+* hierarchy
+* page numbers
+* bounding boxes
+* provenance
+* confidence
+* sections
+* paragraphs
+* tables
+* equations
+* figures
+* metadata
+
+The IR is **not** the training dataset.
+
+The IR is **not** the knowledge graph.
+
+The IR is a lossless structured representation of the document.
+
+Future stages should enrich the IR, not replace it.
+
+---
+
+# Current Corpus Status
+
+Corpus extraction is complete.
+
+Verification completed successfully.
+
+Repair pipeline completed successfully.
+
+OCR pipeline completed successfully.
+
+One OCR textbook was processed successfully.
+
+Minor OCR spelling mistakes exist.
+
+These OCR errors will NOT be corrected during extraction.
+
+They will instead be corrected during later normalization / knowledge building.
+
+---
+
+# OCR Decision
+
+RapidOCR through Docling is the production OCR engine.
+
+We are NOT integrating separate PaddleOCR.
+
+We are NOT integrating pdfplumber.
+
+We are NOT integrating Nougat at this stage.
+
+If in the future a large subset of scanned scientific documents still performs poorly, Nougat may become a fallback OCR path.
+
+At the current stage this is unnecessary.
+
+---
+
+# Development Philosophy
+
+Never introduce complexity unless it provides measurable value.
+
+Prefer one well-maintained pipeline over several partially overlapping pipelines.
+
+Avoid duplicate extraction systems.
+
+Avoid duplicate OCR systems.
+
+Avoid maintaining multiple implementations of the same feature.
+
+---
+
+# Current Goal
+
+Build the complete Corpus Enrichment pipeline.
+
+Extraction must remain frozen.
+
+Enrichment must be implemented as a completely separate stage.
+
+---
+
+# Corpus Enrichment Vision
+
+The enrichment stage consumes IR and produces Enriched IR.
+
+```
+IR
+ ↓
+Image Enricher
+ ↓
+Table Enricher
+ ↓
+Equation Enricher
+ ↓
+Caption Enricher
+ ↓
+Reference Enricher
+ ↓
+Concept Enricher
+ ↓
+Enriched IR
+```
+
+The original IR must never be modified.
+
+Enriched IR must be written into a new directory.
+
+---
+
+# Future Pipeline
+
+The long-term architecture should become:
+
+```
+PDF
+ ↓
+Extraction
+ ↓
+IR
+ ↓
+Corpus Enrichment
+ ↓
+Knowledge Units
+ ↓
+Knowledge Graph
+ ↓
+Training Sample Generation
+ ↓
+Tokenizer
+ ↓
+Training
+ ↓
+QuantumLM
+```
+
+---
+
+# Current Expectations
+
+Whenever proposing implementations:
+
+• Analyze the existing architecture first.
+
+• Never immediately write code.
+
+• Perform architectural analysis before implementation.
+
+• Look for existing reusable components.
+
+• Avoid duplicate logic.
+
+• Keep modules independent.
+
+• Keep every stage replaceable.
+
+---
+
+# Existing Project Documents
+
+The following project documents will also be provided in this chat:
+
+* information.txt
+* QuantumLM_extraction_cleaning_plan.txt
+* QuantumLM_folder_inventory.txt
+* QuantumLM_math_physics_engine_strategy.txt
+* training_strategy_brief.txt
+* (New) QuantumLM_corpus_enrichment_strategy.txt
+
+These documents collectively define the long-term architecture.
+
+Always consider them before proposing changes.
+
+---
+
+# Response Style
+
+For every major implementation:
+
+1. Perform architectural analysis.
+2. Audit the repository.
+3. Identify reusable components.
+4. Explain trade-offs.
+5. Produce an implementation plan.
+6. Only then begin implementation.
+
+Never skip directly to coding.
+
+---
+
+# Immediate Next Step
+
+The previous chat ended by producing a detailed architectural prompt for Stage 3 (Corpus Enrichment).
+
+I will provide:
+
+1. The output generated from that prompt.
+2. The project documentation files listed above.
+
+Do not begin implementation yet.
+
+First analyze all provided information, understand the complete project state, identify the current architecture, and then propose the optimal Stage 3 design before writing any code.

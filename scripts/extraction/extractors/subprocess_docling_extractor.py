@@ -111,17 +111,12 @@ class SubprocessDoclingExtractor(BaseExtractor):
 
     def _run_document_worker(self, pdf_path: Path, total_pages: int,
                              output_file: Path, status_file: Path) -> dict:
-        """Spawn the document worker. Returns parsed status dict."""
-        backoff_str = ",".join(str(x) for x in self.adaptive_backoff)
-        # Scale timeout by page count (base + per-page allowance)
-        timeout = max(self.subprocess_timeout, total_pages * 60)
-
         cmd = [
             sys.executable, str(self.document_worker),
             "--pdf", str(pdf_path),
             "--total-pages", str(total_pages),
             "--chunk-size", str(self.initial_chunk_size),
-            "--adaptive-backoff", backoff_str,
+            "--adaptive-backoff", ",".join(str(x) for x in self.adaptive_backoff),
             "--output", str(output_file),
             "--status-output", str(status_file),
             "--do-ocr", self.do_ocr,
@@ -130,13 +125,24 @@ class SubprocessDoclingExtractor(BaseExtractor):
             "--backend", self.backend,
         ]
 
-        self.logger.info(f"Spawning document worker (timeout={timeout}s)")
+        # Use unbuffered output to avoid lost stderr
+        env = self._build_env(force_cpu=False)
+        env["PYTHONUNBUFFERED"] = "1"
+
+        timeout = max(self.subprocess_timeout, total_pages * 60)
+        self.logger.info(f"Running document worker (timeout {timeout}s)")
+        proc_start = time.time()
 
         try:
             proc = subprocess.run(
                 cmd, timeout=timeout, capture_output=True, text=True,
-                env=self._build_env(),
+                env=env,
             )
+            proc_duration = time.time() - proc_start
+            
+            for line in proc.stdout.splitlines():
+                if line.strip():
+                    self.logger.debug(f"[Worker] {line}")
             if proc.returncode != 0:
                 self.logger.warning(
                     f"Document worker exited with code {proc.returncode}. "
@@ -224,6 +230,18 @@ class SubprocessDoclingExtractor(BaseExtractor):
                 confidence=0.0, failure_category=FailureCategory.INVALID_PDF,
                 errors=[str(e)],
             )
+
+        # 1.5. OCR Detection
+        use_ocr = self.do_ocr.lower() == 'true'
+        if not use_ocr:
+            try:
+                from .ocr_detection import detect_scanned_pdf
+                use_ocr = detect_scanned_pdf(str(pdf_path))
+            except ImportError:
+                pass
+        
+        # Update the string flag for workers
+        self.do_ocr = 'true' if use_ocr else 'false'
 
         # 2. State
         state = self.state_mgr.create_or_resume(doc_id, total_pages, str(pdf_path))
@@ -391,6 +409,11 @@ class SubprocessDoclingExtractor(BaseExtractor):
             success=success, data=merged_doc, confidence=confidence,
             failure_category=FailureCategory.SUCCESS if success else FailureCategory.LOW_QUALITY,
             metadata={
+                "extraction_method": "ocr" if self.do_ocr == 'true' else "native",
+                "ocr_used": self.do_ocr == 'true',
+                "ocr_backend": "docling_native",
+                "parser_version": "v3.1",
+                "pipeline_version": "3.0.0",
                 "mode": "document_worker_v3.1",
                 "total_pages": total_pages,
                 "pages_validated": len([p for p in state.pages.values() if p.verified]),

@@ -60,12 +60,23 @@ def download_rapidocr_models(docling_home: Path):
         rapidocr_dir = docling_home / "RapidOcr"
         for backend in ("onnxruntime", "torch"):
             logging.info(f"Downloading RapidOCR ({backend}, English) into: {rapidocr_dir}")
-            RapidOcrModel.download_models(
-                backend=backend,
-                local_dir=rapidocr_dir,
-                force=False,
-                lang="english"
-            )
+            
+            max_retries = 5
+            for attempt in range(max_retries):
+                try:
+                    RapidOcrModel.download_models(
+                        backend=backend,
+                        local_dir=rapidocr_dir,
+                        force=False,
+                        lang="english"
+                    )
+                    break
+                except Exception as e:
+                    logging.warning(f"Attempt {attempt+1}/{max_retries} failed: {e}")
+                    if attempt == max_retries - 1:
+                        raise
+                    import time
+                    time.sleep(2)
     except ImportError:
         logging.warning("RapidOCR not installed. Skipping OCR model download.")
     except Exception as e:
