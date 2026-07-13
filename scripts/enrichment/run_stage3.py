@@ -17,6 +17,7 @@ from scripts.enrichment.enrichers.caption import CaptionEnricher
 from scripts.enrichment.enrichers.table import TableEnricher
 from scripts.enrichment.enrichers.concept import ConceptEnricher
 from scripts.enrichment.enrichers.image import ImageEnricher
+from scripts.enrichment.enrichers.section import SectionEnricher
 
 def print_document_summary(i: int, total_docs: int, doc_name: str, result: dict, elapsed: float):
     print("\n---")

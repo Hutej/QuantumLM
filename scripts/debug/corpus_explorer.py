@@ -14,11 +14,13 @@ class CorpusExplorer:
         self.ir_path = os.path.join(corpus_dir, "processed", "ir", f"{doc_id}.json")
         self.en_path = os.path.join(corpus_dir, "processed", "enriched_ir", f"{doc_id}_enriched.json")
         self.sem_path = os.path.join(corpus_dir, "processed", "semantic_ir", f"{doc_id}_semantic.json")
+        self.art_path = os.path.join(corpus_dir, "processed", "artifact_ir", f"{doc_id}_artifact.json")
         
         # Load Data
         self.ir_data = self._load_json(self.ir_path)
         self.en_data = self._load_json(self.en_path)
         self.sem_data = self._load_json(self.sem_path)
+        self.art_data = self._load_json(self.art_path)
         
         if not self.ir_data:
             print(f"Error: Could not load IR for document {doc_id}.")
@@ -26,6 +28,7 @@ class CorpusExplorer:
             
         self.en_reg = self.en_data.get("registries", {}) if self.en_data else {}
         self.sem_reg = self.sem_data.get("registries", {}) if self.sem_data else {}
+        self.art_reg = self.art_data.get("registries", {}) if self.art_data else {}
         
         self.node_map = {}
         if "root_node" in self.ir_data and self.ir_data["root_node"]:
@@ -91,6 +94,18 @@ class CorpusExplorer:
                 reg_data = self.sem_reg[reg_name]
                 record_count = sum(len(records) for records in reg_data.values())
                 print(f"   -> {reg_name}: {record_count}")
+                
+        print("\n [Stage 3C] Scientific Artifact Registries")
+        if not self.art_data:
+            print("   (Not processed in Stage 3C)")
+        else:
+            stage_3c_regs = set(self.art_reg.keys()) - set(self.sem_reg.keys()) - set(self.en_reg.keys())
+            if not stage_3c_regs:
+                print("   (No new artifact registries found)")
+            for reg_name in sorted(stage_3c_regs):
+                reg_data = self.art_reg[reg_name]
+                record_count = sum(len(records) for records in reg_data.values())
+                print(f"   -> {reg_name}: {record_count}")
         print("==================================================\n")
 
     def search_concept(self, query: str):
@@ -132,15 +147,52 @@ class CorpusExplorer:
     def show_equation(self, number_or_id: str):
         print(f"--- Search Equation: {number_or_id} ---")
         eq_ns = self.en_reg.get("equation_enricher", {})
+        math_ns = self.art_reg.get("math_semantics", {})
+        
         for node_id, records in eq_ns.items():
             for rec in records:
-                # Basic search by exact ID or substring
                 if number_or_id in node_id or number_or_id in rec.get("latex", ""):
+                    print("\n[Original IR equation]")
                     print(f" Node ID: {node_id}")
                     print(f" Parent Section: {rec.get('parent_section')}")
-                    print(f" Variables: {rec.get('extracted_variables', [])}")
-                    print(f" LaTeX:\n{rec.get('latex', 'No LaTeX extracted')}")
-                    print("-" * 30)
+                    print(f" Raw Text/LaTeX: {rec.get('latex', 'No LaTeX extracted')}")
+                    
+                    print("\n[Stage 3A metadata]")
+                    print(f" Extracted Variables: {rec.get('variables', [])}")
+                    print(f" Equation Number: {rec.get('equation_number')}")
+                    
+                    print("\n[Stage 3B semantic context]")
+                    # Find claims or citations linked to this equation
+                    linked_claims = []
+                    for c_records in self.sem_reg.get("scientific_claims", {}).values():
+                        for crec in c_records:
+                            if node_id in crec.get("linked_equations", []):
+                                linked_claims.append(crec.get("claim_id"))
+                    print(f" Linked Claims: {linked_claims}")
+                    
+                    if node_id in math_ns:
+                        for mrec in math_ns[node_id]:
+                            print("\n[Stage 3C mathematical understanding]")
+                            print(f" Equation Type: {mrec.get('equation_type')} (Confidence: {mrec.get('confidence')})")
+                            
+                            print("\n[Parser status]")
+                            print(f" Status: {mrec.get('parser_status')} (Confidence: {mrec.get('parser_confidence')})")
+                            print(f" AST Available: {mrec.get('ast_available')}")
+                            
+                            print("\n[Canonical expression]")
+                            print(f" {mrec.get('canonical_expression')}")
+                            
+                            print("\n[Extracted symbols]")
+                            print(f" {mrec.get('symbols')}")
+                            if mrec.get('variable_metadata'):
+                                print(f" Metadata: {mrec.get('variable_metadata')}")
+                                
+                            print("\n[Dependencies]")
+                            print(f" {mrec.get('dependency_ids')}")
+                    else:
+                        print("\n (No Stage 3C data found)")
+                        
+                    print("\n" + "=" * 50)
 
     def show_figure(self, number_or_id: str):
         print(f"--- Search Figure: {number_or_id} ---")
@@ -193,7 +245,9 @@ class CorpusExplorer:
             for r_name, r_data in self.en_reg.items():
                 if node_id in r_data: found_in.append(f"Stage 3A: {r_name}")
             for r_name, r_data in self.sem_reg.items():
-                if node_id in r_data: found_in.append(f"Stage 3B: {r_name}")
+                if r_name not in self.en_reg and node_id in r_data: found_in.append(f"Stage 3B: {r_name}")
+            for r_name, r_data in self.art_reg.items():
+                if r_name not in self.sem_reg and r_name not in self.en_reg and node_id in r_data: found_in.append(f"Stage 3C: {r_name}")
             if found_in:
                 print("\n Enriched In:")
                 for f in found_in:

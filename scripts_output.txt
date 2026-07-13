@@ -1,0 +1,106 @@
+
+(venv) D:\QuantumLM>python -m scripts.semantic_refinement.validate_stage3b5
+==================================================
+ Stage 3B.5 Validation
+==================================================
+ Documents Checked:  642
+ Concepts Validated: 26291
+ Passed:             641
+ Failed:             1
+--------------------------------------------------
+ CRITICAL          0
+ ERROR             1
+ WARNING           9593
+ INFO              0
+==================================================
+ Top Findings:
+ [WARNING] Naming: Abbreviation preserved without expansion: XX
+ [WARNING] Naming: Abbreviation preserved without expansion: APD
+ [WARNING] Naming: Abbreviation preserved without expansion: BS
+ [WARNING] Naming: Abbreviation preserved without expansion: QD
+ [WARNING] Naming: Abbreviation preserved without expansion: TPE
+ [WARNING] Naming: Abbreviation preserved without expansion: PL
+ [WARNING] Naming: Abbreviation preserved without expansion: MI
+ [WARNING] Naming: Abbreviation preserved without expansion: FWHM
+ [WARNING] Naming: Abbreviation preserved without expansion: CNOT
+ [WARNING] Naming: Abbreviation preserved without expansion: CNOT
+ [WARNING] Naming: Abbreviation preserved without expansion: OC
+ [WARNING] Naming: Abbreviation preserved without expansion: RB
+ [WARNING] Naming: Abbreviation preserved without expansion: QND
+ [WARNING] Naming: Abbreviation preserved without expansion: IQ
+ [WARNING] Naming: Abbreviation preserved without expansion: ZZ
+ [WARNING] Naming: Abbreviation preserved without expansion: XX
+ [WARNING] Naming: Abbreviation preserved without expansion: XY
+ [WARNING] Naming: Abbreviation preserved without expansion: LO
+ [WARNING] Naming: Abbreviation preserved without expansion: FF
+ [WARNING] Naming: Abbreviation preserved without expansion: POVM
+
+(venv) D:\QuantumLM>python scripts/semantic_refinement/validation/evaluate.py --semantic-ir-dir quantum_corpus/processed/semantic_ir --semantic-refined-dir quantum_corpus/processed/semantic_refined
+==================================================
+ Stage 3B/3B.5 Evaluation Metrics
+==================================================
+Total Initial Concepts: 104625
+Total Refined Concepts: 26291
+Rejected Concepts: 78334
+Merged Concepts: 20710
+Abbreviation Expansions: 1326
+False Positives Detected: 0
+Extraction Precision Proxy: 0.251
+Extraction Recall Proxy: 0.0
+Documents Evaluated: 642
+Documents Missing Ir: 0
+==================================================
+
+(venv) D:\QuantumLM>python scripts/semantic_refinement/debug/semantic_refinement_explorer.py --stats
+
+==================================================
+ Refinement Statistics
+==================================================
+ Total Refined Concepts: 11934
+ Merged Concepts:        6269
+ Abbreviation Expands:   256
+ Average Quality Score:  0.602
+ Unresolved Abbrevs:     2503
+
+[Quality Distribution]
+ 0.0-0.2:  (0)
+ 0.2-0.4:  (0)
+ 0.4-0.6: ************************************************** (9946)
+ 0.6-0.8: ************* (1643)
+ 0.8-1.0: ** (345)
+
+(venv) D:\QuantumLM>python scripts/semantic_refinement/debug/semantic_refinement_explorer.py --random
+
+==================================================
+ Concept: QCLM
+==================================================
+
+[Quality Metrics]
+ Overall Quality           0.5744
+ Quality Class             Average
+ Scoring Method            BayesianLogOdds
+ Logit                     0.3
+ Active Features           1
+ Coverage                  0.167
+ f_definition              0
+ f_abbreviation            0
+ f_ontology_type           0
+ f_doc_frequency           0
+ f_cvalue                  1
+ f_cross_document          0
+ Definition Count          0
+ Doc Frequency             1
+ Max C-value               1.0
+ Mention Count             1
+ Relationship Count        0
+
+[Aliases]
+ - QCLM
+
+[Refinement Provenance Trace]
+ -> [SemanticTypeClassifier] QCLM => Unknown
+    Reason: No structural evidence found for classification
+ -> [QualityScorer] QCLM => Average
+    Reason: C-value 1.00 ≥ 1.0
+
+(venv) D:\QuantumLM>
