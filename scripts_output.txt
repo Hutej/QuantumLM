@@ -1,106 +1,507 @@
+(venv) D:\QuantumLM>python diagnose_stage3c.py --all  
+============================================================
+  Stage 3C Diagnostic — Document: 00b3846c-282d-5a65-9db3-d63e16dd8ece
+============================================================
 
-(venv) D:\QuantumLM>python -m scripts.semantic_refinement.validate_stage3b5
-==================================================
- Stage 3B.5 Validation
-==================================================
- Documents Checked:  642
- Concepts Validated: 26291
- Passed:             641
- Failed:             1
---------------------------------------------------
- CRITICAL          0
- ERROR             1
- WARNING           9593
- INFO              0
-==================================================
- Top Findings:
- [WARNING] Naming: Abbreviation preserved without expansion: XX
- [WARNING] Naming: Abbreviation preserved without expansion: APD
- [WARNING] Naming: Abbreviation preserved without expansion: BS
- [WARNING] Naming: Abbreviation preserved without expansion: QD
- [WARNING] Naming: Abbreviation preserved without expansion: TPE
- [WARNING] Naming: Abbreviation preserved without expansion: PL
- [WARNING] Naming: Abbreviation preserved without expansion: MI
- [WARNING] Naming: Abbreviation preserved without expansion: FWHM
- [WARNING] Naming: Abbreviation preserved without expansion: CNOT
- [WARNING] Naming: Abbreviation preserved without expansion: CNOT
- [WARNING] Naming: Abbreviation preserved without expansion: OC
- [WARNING] Naming: Abbreviation preserved without expansion: RB
- [WARNING] Naming: Abbreviation preserved without expansion: QND
- [WARNING] Naming: Abbreviation preserved without expansion: IQ
- [WARNING] Naming: Abbreviation preserved without expansion: ZZ
- [WARNING] Naming: Abbreviation preserved without expansion: XX
- [WARNING] Naming: Abbreviation preserved without expansion: XY
- [WARNING] Naming: Abbreviation preserved without expansion: LO
- [WARNING] Naming: Abbreviation preserved without expansion: FF
- [WARNING] Naming: Abbreviation preserved without expansion: POVM
+────────────────────────────────────────
+  MATH SEMANTICS  (19 equations)
+────────────────────────────────────────
 
-(venv) D:\QuantumLM>python scripts/semantic_refinement/validation/evaluate.py --semantic-ir-dir quantum_corpus/processed/semantic_ir --semantic-refined-dir quantum_corpus/processed/semantic_refined
-==================================================
- Stage 3B/3B.5 Evaluation Metrics
-==================================================
-Total Initial Concepts: 104625
-Total Refined Concepts: 26291
-Rejected Concepts: 78334
-Merged Concepts: 20710
-Abbreviation Expansions: 1326
-False Positives Detected: 0
-Extraction Precision Proxy: 0.251
-Extraction Recall Proxy: 0.0
-Documents Evaluated: 642
-Documents Missing Ir: 0
-==================================================
+  📐 Equation #1  (node: node_100_73cc39)
+  Equation Type:         Definition
+  Confidence:            0.7
+  Canonical Expression:  g(2)H,H(0)=2.40±0.02g(2)H,V(0)=0.17±0.01g(2)D,D(0)=2.18±0.04g(2)D,A(0)=0.43±0.03
+  Symbols:               ['V', 'R', 'D', 'H', 'L', 'g', 'A']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-(venv) D:\QuantumLM>python scripts/semantic_refinement/debug/semantic_refinement_explorer.py --stats
+  📐 Equation #2  (node: node_102_b33b4a)
+  Equation Type:         Definition
+  Confidence:            0.7
+  Canonical Expression:  Clinear=0.87±0.02Cdiagonal=0.67±0.04Ccircular=-0.69±0.02(10)
+  Symbols:               ['C']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-==================================================
- Refinement Statistics
-==================================================
- Total Refined Concepts: 11934
- Merged Concepts:        6269
- Abbreviation Expands:   256
- Average Quality Score:  0.602
- Unresolved Abbrevs:     2503
+  📐 Equation #3  (node: node_104_92974d)
+  Equation Type:         Definition
+  Confidence:            0.7
+  Canonical Expression:  f=1+Clinear+Cdiagonal-Ccircular4=0.81±0.02(11)
+  Symbols:               ['f', 'C']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-[Quality Distribution]
- 0.0-0.2:  (0)
- 0.2-0.4:  (0)
- 0.4-0.6: ************************************************** (9946)
- 0.6-0.8: ************* (1643)
- 0.8-1.0: ** (345)
+  📐 Equation #4  (node: node_110_7a988d)
+  Equation Type:         Integral Equation
+  Confidence:            0.7
+  Canonical Expression:  A∗2=A2+BL=A2+A2/2=3/2·A2(12)
+  Symbols:               ['B', 'A', 'L']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-(venv) D:\QuantumLM>python scripts/semantic_refinement/debug/semantic_refinement_explorer.py --random
+  📐 Equation #5  (node: node_112_cf5aa3)
+  Equation Type:         Integral Equation
+  Confidence:            0.7
+  Canonical Expression:  A∗4=A4+BR=A4+A4/2=3/2·A4(13)
+  Symbols:               ['R', 'B', 'A']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-==================================================
- Concept: QCLM
-==================================================
+  📐 Equation #6  (node: node_114_d9e8af)
+  Equation Type:         Integral Equation
+  Confidence:            0.7
+  Canonical Expression:  V=1-A3(A2+A4)/2(14)
+  Symbols:               ['V', 'A']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-[Quality Metrics]
- Overall Quality           0.5744
- Quality Class             Average
- Scoring Method            BayesianLogOdds
- Logit                     0.3
- Active Features           1
- Coverage                  0.167
- f_definition              0
- f_abbreviation            0
- f_ontology_type           0
- f_doc_frequency           0
- f_cvalue                  1
- f_cross_document          0
- Definition Count          0
- Doc Frequency             1
- Max C-value               1.0
- Mention Count             1
- Relationship Count        0
+  📐 Equation #7  (node: node_116_513cb6)
+  Equation Type:         Integral Equation
+  Confidence:            0.7
+  Canonical Expression:  V=1-A3(A∗2+A∗4)/3(15)
+  Symbols:               ['V', 'A']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-[Aliases]
- - QCLM
+  📐 Equation #8  (node: node_127_df68f9)
+  Equation Type:         Integral Equation
+  Confidence:            0.7
+  Canonical Expression:  V=1-g(2)‖(0)g(2)⊥(0)(16)
+  Symbols:               ['V', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
 
-[Refinement Provenance Trace]
- -> [SemanticTypeClassifier] QCLM => Unknown
-    Reason: No structural evidence found for classification
- -> [QualityScorer] QCLM => Average
-    Reason: C-value 1.00 ≥ 1.0
+  📐 Equation #9  (node: node_14_90c92a)
+  Equation Type:         Probability Distribution
+  Confidence:            0.8
+  Canonical Expression:  Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(1)
+  Symbols:               ['x', 'C', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #10  (node: node_16_d81e78)
+  Equation Type:         Probability Distribution
+  Confidence:            0.8
+  Canonical Expression:  Clinear=0.87±0.02Cdiagonal=0.67±0.04Ccircular=-0.69±0.02(2)
+  Symbols:               ['C']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #11  (node: node_18_86212f)
+  Equation Type:         Probability Distribution
+  Confidence:            0.8
+  Canonical Expression:  f=1+Clinear+Cdiagonal-Ccircular4=0.81±0.02(3)
+  Symbols:               ['f', 'C']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #12  (node: node_75_1de726)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  g(2)X,raw(0)=0.0220±0.0177g(2)XX,raw(0)=0.0206±0.0181(1)
+  Symbols:               ['g', 'X']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #13  (node: node_77_d9cf56)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  Nc=(ns1+ns2)·ndc·τc·T(2)
+  Symbols:               ['T', 'n', 'c', 'N', 's']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #14  (node: node_79_a9afc1)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  g(2)X(0)=0.0037g(2)XX(0)=0.0031(3)
+  Symbols:               ['g', 'X']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #15  (node: node_86_1b03b4)
+  Equation Type:         Loss Function
+  Confidence:            0.8
+  Canonical Expression:  fXX(π)>IXX(π)IXX(π)+IXX(2π)=0.75(4)
+  Symbols:               ['I', 'f']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #16  (node: node_90_02c319)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  g(1)(τ)=Imax-IminImax+Imin(5)
+  Symbols:               ['I', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #17  (node: node_93_2c111b)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  g(1)Gauss(τ)∼1√2π·exp(-π2·(τT2)2)(6)
+  Symbols:               ['T', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.4
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #18  (node: node_94_23a3aa)
+  Equation Type:         Transition Function
+  Confidence:            0.7
+  Canonical Expression:  g(1)exp(τ)∼exp(τT2)(7)
+  Symbols:               ['T', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.4
+  AST Available:         False
+  Dependency IDs:        None
+
+  📐 Equation #19  (node: node_98_d07396)
+  Equation Type:         Definition
+  Confidence:            0.7
+  Canonical Expression:  Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(8)
+  Symbols:               ['x', 'C', 'g']
+  Variable Metadata:     None
+  Parser Status:         PARTIAL
+  Parser Confidence:     0.6
+  AST Available:         False
+  Dependency IDs:        None
+
+────────────────────────────────────────
+  TABLE SEMANTICS  (2 tables)
+────────────────────────────────────────
+
+  📊 Table #1  (node: node_117_c05ed7)
+  Table Type:            Unknown
+  Semantic Role:         Data Presentation
+  Confidence:            0.3
+  Parameters:            None
+  Metrics:               None
+  Units:                 None
+  Relationships:         None
+
+  📊 Table #2  (node: node_120_a9ac7c)
+  Table Type:            Unknown
+  Semantic Role:         Data Presentation
+  Confidence:            0.3
+  Parameters:            None
+  Metrics:               None
+  Units:                 None
+  Relationships:         None
+
+────────────────────────────────────────
+  FIGURE SEMANTICS  (10 figures)
+────────────────────────────────────────
+
+  🖼️  Figure #1  (node: node_107_522b4b)
+  Figure Type:           Scatter plot
+  Scientific Role:       Result Visualization
+  Confidence:            0.6
+  Caption:
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Context matches type 'Scatter plot'
+    → Context matches scientific role 'Result Visualization'
+  Context Summary:       The two-photon interference pattern is composed of five peaks clusters separated by the repetition time of the laser sou...
+
+  🖼️  Figure #2  (node: node_109_1dbaaa)
+  Figure Type:           Scatter plot
+  Scientific Role:       Result Visualization
+  Confidence:            0.6
+  Caption:
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Context matches type 'Scatter plot'
+    → Context matches scientific role 'Result Visualization'
+  Context Summary:       guishable photons with different polarizations, the expected peak area ratio in the zero delay cluster is 1 : 2 : 2 : 2 ...
+
+  🖼️  Figure #3  (node: node_11_63f4e7)
+  Figure Type:           Heatmap
+  Scientific Role:       Result Visualization
+  Confidence:            0.7
+  Caption:               Figure 2 | Autocorrelation histograms, under resonant excitation, of a the excitonic photons, b the ...
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Caption/Section matches type 'Heatmap'
+    → Context matches scientific role 'Result Visualization'
+  Context Summary:       Figure 3 shows the excitation power dependence of the integrated intensity of the exciton and biexciton lines, respectiv...
+
+  🖼️  Figure #4  (node: node_20_e4001d)
+  Figure Type:           Line chart
+  Scientific Role:       Comparison Figure
+  Confidence:            0.7
+  Caption:               Figure 3 | Integrated intensities, under resonant excitation of a the biexcitonic emission line, and...
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Caption/Section matches type 'Line chart'
+    → Context matches scientific role 'Comparison Figure'
+  Context Summary:       This is a clear improvement compared to the fidelity of 0. 72 ± 0.
+
+  🖼️  Figure #5  (node: node_23_266bcd)
+  Figure Type:           Heatmap
+  Scientific Role:       Experimental Validation
+  Confidence:            0.7
+  Caption:               Figure 4 | Biexciton-exciton polarization dependent cross-correlation histograms, under resonant exc...
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Caption/Section matches type 'Heatmap'
+    → Context matches scientific role 'Experimental Validation'
+  Context Summary:       In order to study the indistinguishability of the photons, twophoton interference measurements have been performed. The ...
+
+  🖼️  Figure #6  (node: node_26_2037dd)
+  Figure Type:           Experimental setup
+  Scientific Role:       Method Illustration
+  Confidence:            0.7
+  Caption:               Figure 5 | Two-photon interference histograms, obtained under resonant excitation for a the excitoni...
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Caption/Section matches type 'Experimental setup'
+    → Context matches scientific role 'Method Illustration'
+  Context Summary:       All the features presented here show that the resonant biexciton excitation is particularly suited for quantum computati...
+
+  🖼️  Figure #7  (node: node_71_a50567)
+  Figure Type:           Microscopy image
+  Scientific Role:       Method Illustration
+  Confidence:            0.6
+  Caption:
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Context matches type 'Microscopy image'
+    → Context matches scientific role 'Method Illustration'
+  Context Summary:       In order to be strictly resonant with the virtual state and not with the individual exciton, and to avoid phonon-assiste...
+
+  🖼️  Figure #8  (node: node_83_8d9ae8)
+  Figure Type:           Experimental setup
+  Scientific Role:       Experimental Validation
+  Confidence:            0.6
+  Caption:
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Context matches type 'Experimental setup'
+    → Context matches scientific role 'Experimental Validation'
+  Context Summary:       Decay time experiments were performed on the exciton and biexciton transitions (Fig. 2).
+
+  🖼️  Figure #9  (node: node_8_be6387)
+  Figure Type:           Scatter plot
+  Scientific Role:       Method Illustration
+  Confidence:            0.7
+  Caption:               Figure 1 | a, Two-photon biexciton excitation scheme for a quantum dot exhibiting no excitonic fine ...
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Caption/Section matches type 'Scatter plot'
+    → Context matches scientific role 'Method Illustration'
+  Context Summary:       We used an epitaxially grown (In,Ga)/GaAs QD for our studies (see Method section). Figure 1b shows a photoluminescence s...
+
+  🖼️  Figure #10  (node: node_92_7968d6)
+  Figure Type:           Heatmap
+  Scientific Role:       Result Visualization
+  Confidence:            0.6
+  Caption:
+  Linked Equations:      None
+  Recovered Equations:   None
+  Referenced Tables:     None
+  Reasoning:
+    → Context matches type 'Heatmap'
+    → Context matches scientific role 'Result Visualization'
+  Context Summary:       where I max and I min are the maximum and minimum intensities of the oscillating signal at the position τ , is obtained ...
+
+────────────────────────────────────────
+  FORMULA RECOVERY  (19 recovered)
+────────────────────────────────────────
+
+  🔧 Recovery #1  (node: node_100_73cc39)
+  Original:              g(2)H,H(0)=2.40±0.02g(2)H,V(0)=0.17±0.01g(2)D,D(0)=2.18±0.04g(2)D,A(0)=0.43±0.03  
+  Recovered:             g(2)H,H(0)=2.40\pm0.02g(2)H,V(0)=0.17\pm0.01g(2)D,D(0)=2.18\pm0.04g(2)D,A(0)=0.4  
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #2  (node: node_102_b33b4a)
+  Original:              Clinear=0.87±0.02Cdiagonal=0.67±0.04Ccircular=-0.69±0.02(10)
+  Recovered:             Clinear=0.87\pm0.02Cdiagonal=0.67\pm0.04Ccircular=-0.69\pm0.02(10)
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #3  (node: node_104_92974d)
+  Original:              f=1+Clinear+Cdiagonal-Ccircular4=0.81±0.02(11)
+  Recovered:             f=1+Clinear+Cdiagonal-Ccircular4=0.81\pm0.02(11)
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #4  (node: node_110_7a988d)
+  Original:              A∗2=A2+BL=A2+A2/2=3/2·A2(12)
+  Recovered:             A∗2=A2+BL=A2+A2/2=3/2·A2(12)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #5  (node: node_112_cf5aa3)
+  Original:              A∗4=A4+BR=A4+A4/2=3/2·A4(13)
+  Recovered:             A∗4=A4+BR=A4+A4/2=3/2·A4(13)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #6  (node: node_114_d9e8af)
+  Original:              V=1-A3(A2+A4)/2(14)
+  Recovered:             V=1-A3(A2+A4)/2(14)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #7  (node: node_116_513cb6)
+  Original:              V=1-A3(A∗2+A∗4)/3(15)
+  Recovered:             V=1-A3(A∗2+A∗4)/3(15)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #8  (node: node_127_df68f9)
+  Original:              V=1-g(2)‖(0)g(2)⊥(0)(16)
+  Recovered:             V=1-g(2)‖(0)g(2)⊥(0)(16)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #9  (node: node_14_90c92a)
+  Original:              Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(1)
+  Recovered:             Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(1)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #10  (node: node_16_d81e78)
+  Original:              Clinear=0.87±0.02Cdiagonal=0.67±0.04Ccircular=-0.69±0.02(2)
+  Recovered:             Clinear=0.87\pm0.02Cdiagonal=0.67\pm0.04Ccircular=-0.69\pm0.02(2)
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #11  (node: node_18_86212f)
+  Original:              f=1+Clinear+Cdiagonal-Ccircular4=0.81±0.02(3)
+  Recovered:             f=1+Clinear+Cdiagonal-Ccircular4=0.81\pm0.02(3)
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #12  (node: node_75_1de726)
+  Original:              g(2)X,raw(0)=0.0220±0.0177g(2)XX,raw(0)=0.0206±0.0181(1)
+  Recovered:             g(2)X,raw(0)=0.0220\pm0.0177g(2)XX,raw(0)=0.0206\pm0.0181(1)
+  Actions:
+    → Replaced unicode '±' with '\pm'
+  Confidence:            0.7
+
+  🔧 Recovery #13  (node: node_77_d9cf56)
+  Original:              Nc=(ns1+ns2)·ndc·τc·T(2)
+  Recovered:             Nc=(ns1+ns2)·ndc·\tauc·T(2)
+  Actions:
+    → Replaced unicode 'τ' with '\tau'
+  Confidence:            0.7
+
+  🔧 Recovery #14  (node: node_79_a9afc1)
+  Original:              g(2)X(0)=0.0037g(2)XX(0)=0.0031(3)
+  Recovered:             g(2)X(0)=0.0037g(2)XX(0)=0.0031(3)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+  🔧 Recovery #15  (node: node_86_1b03b4)
+  Original:              fXX(π)>IXX(π)IXX(π)+IXX(2π)=0.75(4)
+  Recovered:             fXX(\pi)>IXX(\pi)IXX(\pi)+IXX(2\pi)=0.75(4)
+  Actions:
+    → Replaced unicode 'π' with '\pi'
+  Confidence:            0.7
+
+  🔧 Recovery #16  (node: node_90_02c319)
+  Original:              g(1)(τ)=Imax-IminImax+Imin(5)
+  Recovered:             g(1)(\tau)=Imax-IminImax+Imin(5)
+  Actions:
+    → Replaced unicode 'τ' with '\tau'
+  Confidence:            0.7
+
+  🔧 Recovery #17  (node: node_93_2c111b)
+  Original:              g(1)Gauss(τ)∼1√2π·exp(-π2·(τT2)2)(6)
+  Recovered:             g(1)Gauss(\tau)∼1√2\pi·exp(-\pi2·(\tauT2)2)(6)
+  Actions:
+    → Replaced unicode 'π' with '\pi'
+    → Replaced unicode 'τ' with '\tau'
+  Confidence:            0.7
+
+  🔧 Recovery #18  (node: node_94_23a3aa)
+  Original:              g(1)exp(τ)∼exp(τT2)(7)
+  Recovered:             g(1)exp(\tau)∼exp(\tauT2)(7)
+  Actions:
+    → Replaced unicode 'τ' with '\tau'
+  Confidence:            0.7
+
+  🔧 Recovery #19  (node: node_98_d07396)
+  Original:              Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(8)
+  Recovered:             Cµ=g(2)xx,x(0)-g(2)xx,¯x(0)g(2)xx,x(0)+g(2)xx,¯x(0)(8)
+  Actions:               (No recovery needed)
+  Confidence:            0.9
+
+============================================================
 
 (venv) D:\QuantumLM>

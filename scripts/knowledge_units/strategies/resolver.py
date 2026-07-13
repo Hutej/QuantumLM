@@ -101,9 +101,16 @@ class AbbreviationResolver:
                     break
         
         # Add to aliases if concept normalization provides synonyms
-        norm_ns = registries.get("concept_normalization", {})
-        for doc_records in norm_ns.values():
-            for rec in doc_records:
+        norm_ns = registries.get("concept_normalization_refined", registries.get("concept_normalization", {}))
+        
+        if isinstance(norm_ns, dict):
+            for doc_records in norm_ns.values():
+                for rec in doc_records:
+                    if rec.get("canonical_name") == candidate:
+                        aliases.extend(rec.get("aliases", []))
+                        break
+        elif isinstance(norm_ns, list):
+            for rec in norm_ns:
                 if rec.get("canonical_name") == candidate:
                     aliases.extend(rec.get("aliases", []))
                     break

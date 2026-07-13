@@ -35,6 +35,10 @@ class KnowledgeUnitAssembler:
             for rec in recs:
                 graph.extend(rec.get("edges", []))
                 
+        # 1b. Inject IS-A edges from semantic_refined (Stage 3B.5)
+        is_a_edges = registries.get("is_a_edges", [])
+        graph.extend(is_a_edges)
+                
         # 2. Traverse Graph
         subgraph = self.boundary_strategy.traverse(anchor_name, graph)
         
